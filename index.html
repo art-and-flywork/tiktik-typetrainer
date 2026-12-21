@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tiktik</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1 class="logo">tiktik</h1>
+
+      <section class="stage" aria-labelledby="stage-label">
+        <h2 id="stage-label" class="visually-hidden">Typing area</h2>
+        <label for="typing-input" class="visually-hidden">Type the words shown on screen</label>
+        <input
+          id="typing-input"
+          class="visually-hidden"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <div class="track" aria-hidden="true">
+          <div class="line" id="line"></div>
+          <span class="cursor"></span>
+        </div>
+        <p class="hint" id="hint">Click here or just start typing</p>
+      </section>
+
+      <p class="stats" aria-live="polite">
+        <span id="stat-chars">0</span> correct ·
+        <span id="stat-errors">0</span> errors
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
