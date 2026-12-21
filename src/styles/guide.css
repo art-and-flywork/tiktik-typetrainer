@@ -1,0 +1,91 @@
+/* Finger guide: abstract hands either side of the keyboard */
+.guide {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+
+.finger-lp,
+.finger-rp {
+  --finger-color: var(--color-finger-pinky);
+}
+
+.finger-lr,
+.finger-rr {
+  --finger-color: var(--color-finger-ring);
+}
+
+.finger-lm,
+.finger-rm {
+  --finger-color: var(--color-finger-middle);
+}
+
+.finger-li,
+.finger-ri {
+  --finger-color: var(--color-finger-index);
+}
+
+.finger-lt,
+.finger-rt {
+  --finger-color: var(--color-finger-thumb);
+}
+
+.keyboard {
+  position: relative;
+  width: calc(var(--cols) * var(--key-unit));
+  height: calc(var(--rows) * var(--key-unit));
+}
+
+.key {
+  position: absolute;
+  left: calc(var(--x) * var(--key-unit));
+  top: calc(var(--y) * var(--key-unit));
+  width: calc(var(--w) * var(--key-unit) - var(--space-1));
+  height: calc(var(--key-unit) - var(--space-1));
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-divider);
+  background: color-mix(in srgb, var(--finger-color, var(--color-text-subtle)) 8%, var(--color-bg));
+  color: var(--color-text-muted);
+  font-size: var(--text-bodyall);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.key.is-blank {
+  opacity: 0.4;
+}
+
+.key.is-next {
+  color: var(--color-bg);
+  background: var(--finger-color, var(--color-accent));
+  border-color: var(--finger-color, var(--color-accent));
+  transform: translateY(1px);
+}
+
+.hand {
+  width: 5.5rem;
+  height: 4.5rem;
+}
+
+.finger {
+  fill: color-mix(in srgb, var(--finger-color, var(--color-text-subtle)) 14%, transparent);
+  stroke: color-mix(in srgb, var(--finger-color, var(--color-text-subtle)) 45%, transparent);
+  stroke-width: 1;
+  transition: fill var(--duration-fast) ease, stroke var(--duration-fast) ease;
+}
+
+.finger.is-active {
+  fill: var(--finger-color);
+  stroke: var(--finger-color);
+}
+
+.finger.is-weak {
+  stroke: var(--color-danger);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}

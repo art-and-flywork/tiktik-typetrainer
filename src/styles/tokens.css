@@ -1,0 +1,135 @@
+/*
+ * Design tokens, in two tiers (enough for a small system; more tiers mostly add confusion):
+ *
+ * 1. Primitives: raw values (a palette and scales). Never used directly by components.
+ * 2. Semantic:   what a value is for (text, border, control height). Components only use these.
+ *
+ * Rules baked in:
+ * - Spacing sits on a 4px grid; type follows a 1.25 (major third) scale.
+ * - Small text uses colours with at least 4.5:1 contrast on the background (WCAG 1.4.3);
+ *   large display text and control borders at least 3:1 (WCAG 1.4.3 large text, 1.4.11).
+ * - Interactive controls are at least 32px tall, well above the 24px minimum target (WCAG 2.5.8).
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- 1. Primitives ---------- */
+
+  --gray-950: #16171d;
+  --gray-900: #1c1d24;
+  --gray-850: #22232b;
+  --gray-800: #2e3039; /* 1.4:1, decorative lines only */
+  --gray-600: #6e707c; /* 3.6:1 */
+  --gray-400: #8b8d98; /* 5.4:1 */
+  --gray-100: #e8e6e1; /* 14:1 */
+
+  --yellow-400: #f2b84b;
+  --red-400: #ef6b6b;
+  --red-500: #ef5b5b;
+  --green-300: #7fd1a3;
+  --blue-300: #7cc4f5;
+  --purple-300: #c99ae0;
+
+  --size-1: 0.25rem; /* 4px */
+  --size-2: 0.5rem; /* 8px */
+  --size-3: 0.75rem; /* 12px */
+  --size-4: 1rem; /* 16px */
+  --size-5: 1.5rem; /* 24px */
+  --size-6: 2rem; /* 32px */
+  --size-7: 2.5rem; /* 40px */
+  --size-8: 3rem; /* 48px */
+  --size-9: 4rem; /* 64px */
+
+  --font-size-2xs: 0.6875rem; /* 11px, numbers in the graph only */
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-md: 1rem; /* 16px */
+  --font-size-lg: 1.25rem; /* 20px */
+
+  /* ---------- 2. Semantic ---------- */
+
+  /* Surfaces */
+  --color-bg: var(--gray-950);
+  --color-surface: var(--gray-900);
+  --color-surface-raised: var(--gray-850);
+
+  /* Text */
+  --color-text: var(--gray-100);
+  --color-text-muted: var(--gray-400); /* small secondary text */
+  --color-text-subtle: var(--gray-600); /* large text only (untyped words) */
+
+  /* Lines */
+  --color-divider: var(--gray-800);
+  --color-border-control: var(--gray-600);
+
+  /* Roles */
+  --color-accent: var(--yellow-400);
+  --color-danger: var(--red-400);
+  --color-success: var(--green-300);
+  --color-correction: var(--yellow-400);
+
+  /* Graph ramp (slow → fast) */
+  --color-graph-low: var(--blue-300);
+  --color-graph-mid: var(--purple-300);
+  --color-graph-high: var(--red-500);
+
+  /* One hue per finger pair */
+  --color-finger-pinky: var(--purple-300);
+  --color-finger-ring: var(--blue-300);
+  --color-finger-middle: var(--green-300);
+  --color-finger-index: var(--yellow-400);
+  --color-finger-thumb: var(--gray-100);
+
+  /* Typography */
+  --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --text-caption: var(--font-size-2xs);
+  --text-small: var(--font-size-xs);
+  --text-body: var(--font-size-sm);
+  --text-strong: var(--font-size-md);
+  --text-display: clamp(1.75rem, 3.2vw, 2.5rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --tracking-wide: 0.05em;
+
+  /* Spacing: inside components (inset), between related items (gap), between sections (stack) */
+  --space-1: var(--size-1);
+  --space-2: var(--size-2);
+  --space-3: var(--size-3);
+  --space-4: var(--size-4);
+  --space-5: var(--size-5);
+  --space-6: var(--size-6);
+  --space-7: var(--size-8);
+  --space-8: var(--size-9);
+
+  /* Controls: one height and inset for every button, select and input */
+  --control-height: var(--size-6);
+  --control-padding-x: var(--size-4);
+  --control-gap: var(--size-2);
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --border-width: 1px;
+  --focus-ring: 2px solid var(--color-accent);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Layout */
+  --content-width: 100rem; /* 1600px: full width on laptops, a column only on very large screens */
+  --graph-height: 100px;
+  --graph-gap: var(--space-5);
+  --key-unit: 2.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

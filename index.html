@@ -8,7 +8,14 @@
   </head>
   <body>
     <main class="app">
-      <h1 class="logo">tiktik</h1>
+      <header class="topbar">
+        <h1 class="logo">tiktik</h1>
+        <div class="profile-picker">
+          <label for="profile-select">profile</label>
+          <select id="profile-select"></select>
+          <button type="button" class="text-button" id="new-profile">+ new</button>
+        </div>
+      </header>
 
       <section class="stage" aria-labelledby="stage-label">
         <h2 id="stage-label" class="visually-hidden">Typing area</h2>
@@ -22,21 +29,88 @@
           autocorrect="off"
           spellcheck="false"
         />
-        <div class="track" aria-hidden="true">
-          <div class="line" id="line"></div>
-          <span class="cursor"></span>
+        <div class="track-wrap" aria-hidden="true">
+          <div class="graph-grid">
+            <span class="grid-line"><span class="grid-label" id="graph-label-high"></span></span>
+            <span class="grid-line"></span>
+            <span class="grid-line"></span>
+            <span class="grid-line"><span class="grid-label" id="graph-label-low"></span></span>
+          </div>
+          <div class="track">
+            <!-- No whitespace inside .line: it uses white-space: pre -->
+            <div class="line" id="line"><svg class="graph" width="1" height="100" focusable="false"><defs><linearGradient id="graph-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0"><stop offset="0" class="stop-low" /><stop offset="0.5" class="stop-mid" /><stop offset="1" class="stop-high" /></linearGradient></defs><path id="graph-area" class="graph-area" d="" /><path id="graph-line" class="graph-line" d="" /><g id="graph-marks"></g></svg></div>
+            <span class="cursor"></span>
+          </div>
         </div>
-        <p class="wpm" aria-live="off">
-          <span id="stat-wpm">0</span> <abbr title="words per minute, last 10 seconds">wpm</abbr>
-        </p>
-        <p class="hint" id="hint">Click here or just start typing</p>
+        <div class="meters">
+          <p class="meter meter-wpm">
+            <span id="stat-wpm">0</span> <abbr title="words per minute, last 10 seconds">wpm</abbr>
+          </p>
+          <p class="meter meter-accuracy" id="accuracy-meter">
+            <span id="stat-accuracy">100</span>% <abbr title="accuracy, last 100 keystrokes">acc</abbr>
+          </p>
+        </div>
+        <p class="hint" id="hint">click here or just start typing · esc for a summary</p>
       </section>
 
-      <p class="stats" aria-live="polite">
-        <span id="stat-chars">0</span> correct ·
-        <span id="stat-errors">0</span> errors
-      </p>
+      <div class="dock">
+      <section class="guide" id="guide" aria-hidden="true" hidden>
+        <svg class="hand" id="hand-left" focusable="false"></svg>
+        <div class="keyboard" id="keyboard"></div>
+        <svg class="hand" id="hand-right" focusable="false"></svg>
+      </section>
+
+      <section class="insights panel" id="insights" aria-labelledby="insights-title" hidden>
+        <h2 class="panel-title" id="insights-title">insights</h2>
+        <dl class="facts" id="insights-list"></dl>
+      </section>
+      </div>
+
+      <footer class="footer">
+        <p class="stats" aria-live="polite">
+          <span id="stat-chars">0</span> correct ·
+          <span id="stat-errors">0</span> errors ·
+          <span id="stat-corrections">0</span> corrected ·
+          focus <span id="stat-focus">–</span>
+        </p>
+        <div class="toggles">
+          <button type="button" class="text-button" id="toggle-fingers" aria-pressed="false">fingers</button>
+          <button type="button" class="text-button" id="toggle-insights" aria-pressed="false">insights</button>
+        </div>
+      </footer>
     </main>
+
+    <dialog class="dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+      <form method="dialog" class="dialog-form">
+        <h2 class="dialog-title" id="profile-dialog-title">new profile</h2>
+        <label class="field">
+          <span>name</span>
+          <input class="input" name="name" required maxlength="40" autocomplete="off" placeholder="e.g. Sofle" />
+        </label>
+        <fieldset class="field">
+          <legend>keyboard</legend>
+          <label class="radio"><input type="radio" name="layout" value="standard" checked /> standard (row staggered)</label>
+          <label class="radio"><input type="radio" name="layout" value="sofle" /> sofle (split, column staggered)</label>
+        </fieldset>
+        <div class="dialog-actions">
+          <button value="cancel" formnovalidate class="text-button">cancel</button>
+          <button value="create" class="button">create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog dialog-wide" id="summary-dialog" aria-labelledby="summary-title">
+      <form method="dialog" class="dialog-form">
+        <h2 class="dialog-title" id="summary-title">run summary</h2>
+        <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run"></svg>
+        <dl class="facts summary-stats" id="summary-stats"></dl>
+        <div class="dialog-actions">
+          <button value="continue" class="text-button">continue</button>
+          <button value="new" class="button">new run</button>
+        </div>
+      </form>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

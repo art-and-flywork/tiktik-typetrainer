@@ -24,3 +24,23 @@ export const WORDS: readonly string[] = [
 export function randomWords(count: number): string[] {
   return Array.from({ length: count }, () => WORDS[Math.floor(Math.random() * WORDS.length)]);
 }
+
+// Extra words so less common letters and combinations can be practiced too.
+export const EXTRA_WORDS: readonly string[] = [
+  "box", "fix", "mix", "six", "next", "text", "extra", "exact", "relax", "taxi", "wax", "fox",
+  "zero", "zone", "size", "lazy", "crazy", "prize", "freeze", "dozen", "puzzle", "amaze",
+  "quick", "quiet", "quite", "queen", "quest", "equal", "squad", "liquid", "question", "quote",
+  "jump", "joke", "job", "join", "just", "enjoy", "major", "object", "jacket", "judge", "jazz",
+  "key", "kick", "kind", "king", "kitchen", "knock", "know", "dark", "park", "black", "back",
+  "very", "visit", "voice", "value", "every", "over", "never", "level", "travel", "vivid",
+  "with", "think", "thank", "three", "throw", "other", "father", "weather", "rhythm",
+  "check", "chair", "child", "much", "each", "reach", "teach", "watch", "match", "church",
+  "shop", "show", "wish", "fresh", "short", "should", "sharp", "finish", "smash",
+  "wrong", "write", "wrap", "when", "white", "while", "whole", "wheel", "whisper",
+  "young", "yellow", "yes", "yet", "year", "you", "your", "early", "happy", "dry", "sky",
+  "glad", "gold", "grow", "green", "great", "glow", "bright", "night", "light", "fight",
+  "people", "simple", "apple", "purple", "please", "play", "plan", "place", "planet",
+  "bring", "brown", "break", "bread", "broken", "number", "remember", "member", "behind",
+  "climb", "clock", "close", "cloud", "click", "clean", "clear", "cycle", "music", "magic",
+  "front", "frame", "friend", "from", "field", "flow", "fly", "flat", "fluffy", "effort",
+];

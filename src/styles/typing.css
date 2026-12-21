@@ -1,0 +1,219 @@
+/* The fixed cursor, the scrolling line and the live graph underneath it. */
+.track-wrap {
+  position: relative;
+}
+
+.track {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4) 0 calc(var(--space-4) + var(--graph-gap) + var(--graph-height) + var(--space-3));
+  font-size: var(--text-display);
+  line-height: 1.4;
+  /* Fade text and graph out towards both edges */
+  mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent);
+}
+
+.line {
+  position: relative;
+  /* Start of the line sits at the horizontal center: that is where the cursor lives */
+  margin-left: 50%;
+  white-space: pre;
+  width: max-content;
+  will-change: transform;
+}
+
+.char {
+  color: var(--color-text-subtle);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+  transition: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease;
+}
+
+.char.is-correct {
+  color: var(--color-text);
+}
+
+.char.is-corrected {
+  text-decoration-color: color-mix(in srgb, var(--color-correction) 60%, transparent);
+}
+
+.char.is-incorrect {
+  color: var(--color-danger);
+  text-decoration-color: currentColor;
+}
+
+.cursor {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  width: 2px;
+  height: 1.4em;
+  font-size: var(--text-display);
+  background: var(--color-accent);
+  border-radius: 1px;
+  animation: blink 1s steps(1) infinite;
+}
+
+.stage:focus-within .cursor {
+  animation-play-state: paused;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+/* Live graph */
+.graph {
+  position: absolute;
+  top: calc(100% + var(--graph-gap));
+  left: 0;
+  height: var(--graph-height);
+  overflow: visible;
+  opacity: 0;
+  transition: opacity var(--duration-slow) ease;
+}
+
+.graph.is-visible {
+  opacity: 1;
+}
+
+.stop-low {
+  stop-color: var(--color-graph-low);
+}
+
+.stop-mid {
+  stop-color: var(--color-graph-mid);
+}
+
+.stop-high {
+  stop-color: var(--color-graph-high);
+}
+
+.graph-line {
+  fill: none;
+  stroke: url(#graph-gradient);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.graph-area {
+  fill: url(#graph-gradient);
+  fill-opacity: 0.15;
+}
+
+.mark-tick {
+  stroke-width: 1;
+  opacity: 0.25;
+}
+
+.mark-tick.mark-error {
+  stroke: var(--color-danger);
+}
+
+.mark-tick.mark-correction {
+  stroke: var(--color-correction);
+}
+
+.mark-dot.mark-error {
+  fill: var(--color-danger);
+}
+
+.mark-dot.mark-correction {
+  fill: none;
+  stroke: var(--color-correction);
+  stroke-width: 1.2;
+}
+
+/* Grid lines sit outside the mask so their labels stay readable */
+.graph-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-4) + var(--space-3));
+  height: var(--graph-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.grid-line {
+  position: relative;
+  height: var(--border-width);
+  background: linear-gradient(to right, var(--color-divider) 70%, transparent);
+}
+
+.grid-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(-50%);
+  padding-right: var(--space-2);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-label:empty {
+  display: none;
+}
+
+/* WPM + accuracy */
+.meters {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.meter {
+  --meter-color: var(--color-text-muted);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--meter-color) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--meter-color) 6%, transparent);
+  color: var(--meter-color);
+  font-size: var(--text-strong);
+  letter-spacing: var(--tracking-wide);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color var(--duration-slow) ease,
+    border-color var(--duration-slow) ease,
+    background-color var(--duration-slow) ease;
+}
+
+.meter-wpm {
+  --meter-color: var(--color-danger);
+}
+
+.meter-accuracy {
+  --meter-color: var(--color-success);
+}
+
+.meter-accuracy[data-level="ok"] {
+  --meter-color: var(--color-accent);
+}
+
+.meter-accuracy[data-level="low"] {
+  --meter-color: var(--color-danger);
+}
+
+.hint {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-bodyall);
+  transition: opacity var(--duration-base) ease;
+}
+
+.hint.is-hidden {
+  opacity: 0;
+}
