@@ -10,6 +10,8 @@ export interface Profile {
   help: HelpMode;
   training: TrainingState;
   createdAt: number;
+  /** Average wpm of the last run, so the next one starts from there instead of 0. */
+  lastWpm?: number;
 }
 
 interface Store {

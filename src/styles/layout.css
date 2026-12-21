@@ -20,7 +20,7 @@
 }
 
 .logo {
-  font-size: var(--text-strong);
+  font-size: var(--text-logo);
   font-weight: 600;
   letter-spacing: var(--tracking-wide);
   color: var(--color-accent);

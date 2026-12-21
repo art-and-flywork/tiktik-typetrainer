@@ -9,7 +9,7 @@ import {
 } from "./adaptive";
 import { renderGuide } from "./keyboard";
 import { activeProfile, createProfile, type LayoutId, loadStore, saveStore } from "./profiles";
-import { type RunSample, renderSummaryChart, renderSummaryStats } from "./summary";
+import { type RunSample, initSummaryHover, renderSummaryChart, renderSummaryStats } from "./summary";
 
 type CharState = "pending" | "correct" | "incorrect";
 
@@ -33,6 +33,7 @@ interface GraphPoint {
 const BUFFER_AHEAD = 80; // small buffer so adaptive word choice kicks in quickly
 const KEEP_BEHIND = 200; // drop typed chars beyond this to keep the DOM small
 const WPM_WINDOW_MS = 10_000;
+const WPM_MIN_WINDOW_MS = 3_000; // shortest window to measure over at the start of a run
 const SMOOTHING = 12; // scroll easing: higher = snappier, lower = floatier
 const GRAPH_HEIGHT = 100;
 const GRAPH_SMOOTHING = 6; // how fast graph values settle
@@ -56,12 +57,16 @@ const statCorrections = requireEl<HTMLSpanElement>("stat-corrections");
 const statAccuracy = requireEl<HTMLSpanElement>("stat-accuracy");
 const accuracyMeter = requireEl<HTMLParagraphElement>("accuracy-meter");
 const graphMarks = requireEl<SVGGElement>("graph-marks");
-const profileSelect = requireEl<HTMLSelectElement>("profile-select");
+const profileSelect = requireEl<HTMLDivElement>("profile-select");
+const profileButton = requireEl<HTMLButtonElement>("profile-button");
+const profileCurrent = requireEl<HTMLSpanElement>("profile-current");
+const profileList = requireEl<HTMLUListElement>("profile-list");
 const newProfileButton = requireEl<HTMLButtonElement>("new-profile");
 const profileDialog = requireEl<HTMLDialogElement>("profile-dialog");
 const summaryDialog = requireEl<HTMLDialogElement>("summary-dialog");
 const summaryChart = requireEl<SVGSVGElement>("summary-chart");
 const summaryStats = requireEl<HTMLElement>("summary-stats");
+initSummaryHover(requireEl<HTMLDivElement>("summary-plot"));
 const guideEl = requireEl<HTMLElement>("guide");
 const handsEl = requireEl<HTMLElement>("hands");
 const helpMode = requireEl<HTMLFieldSetElement>("help-mode");
@@ -110,7 +115,7 @@ let graphMin = 0;
 let graphMax = 60;
 let rangeInitialized = false;
 const MIN_RANGE_SPAN = 15; // WPM; keeps small wobbles from looking like wild peaks
-let shownWpm = 0; // eased value for the counter
+let shownWpm = profile.lastWpm ?? 0; // eased value for the counter
 const graph = document.querySelector<SVGSVGElement>(".graph");
 
 function appendWords(count: number): void {
@@ -162,11 +167,22 @@ function render(c: Char): void {
 }
 
 function currentWpm(now: number): number {
-  if (firstKeyAt === null) return 0;
+  const prior = profile.lastWpm;
+  if (firstKeyAt === null) return prior ?? 0;
   while (correctTimes.length && now - correctTimes[0] > WPM_WINDOW_MS) correctTimes.shift();
-  // Until 10 seconds have passed, average over the time typed so far.
-  const windowMs = Math.min(WPM_WINDOW_MS, Math.max(now - firstKeyAt, 1000));
-  return correctTimes.length / 5 / (windowMs / 60_000);
+  const elapsed = now - firstKeyAt;
+  if (elapsed >= WPM_WINDOW_MS) return correctTimes.length / 5 / (WPM_WINDOW_MS / 60_000);
+  // Still warming up. The first key only starts the clock, so it doesn't count.
+  const chars = Math.max(0, correctTimes.length - 1);
+  if (prior) {
+    // Fill the part of the 10 s window we haven't typed yet with last run's speed:
+    // the value starts there and slides over to the real speed as the window fills.
+    const words = chars / 5 + prior * ((WPM_WINDOW_MS - elapsed) / 60_000);
+    return words / (WPM_WINDOW_MS / 60_000);
+  }
+  // No history yet: never divide by less than a few seconds, or a quick opening
+  // burst over a tiny window shows up as a huge spike.
+  return chars / 5 / (Math.max(elapsed, WPM_MIN_WINDOW_MS) / 60_000);
 }
 
 function updateStats(): void {
@@ -218,6 +234,9 @@ function scheduleSave(): void {
 }
 function saveNow(): void {
   profile.training = getTrainingState();
+  // Remember this run's average speed once it's long enough to mean something.
+  const runMs = firstKeyAt !== null && lastKeyAt !== null ? lastKeyAt - firstKeyAt : 0;
+  if (runMs >= WPM_WINDOW_MS) profile.lastWpm = Math.round(correct / 5 / (runMs / 60_000));
   saveStore(store);
 }
 
@@ -320,7 +339,7 @@ function typeChar(key: string): void {
     x,
     wpm: currentWpm(now),
     shownX: prev ? prev.shownX : x,
-    shownWpm: prev ? prev.shownWpm : 0,
+    shownWpm: prev ? prev.shownWpm : currentWpm(now),
   });
 
   index++;
@@ -348,6 +367,11 @@ function backspace(): void {
   marksDirty = true;
   render(current);
   graphPoints.pop();
+  for (let i = runSamples.length - 1; i >= 0; i--) {
+    if (runSamples[i].removed) continue;
+    runSamples[i].removed = true;
+    break;
+  }
   updatePosition();
   updateStats();
 }
@@ -396,7 +420,10 @@ function onKeyDown(event: KeyboardEvent): void {
     backspace();
   } else if (event.key.length === 1) {
     event.preventDefault();
-    firstKeyAt ??= performance.now();
+    if (firstKeyAt === null) {
+      firstKeyAt = performance.now();
+      updateHint();
+    }
     typeChar(event.key);
   }
 }
@@ -406,13 +433,28 @@ function focusInput(): void {
 }
 
 input.addEventListener("keydown", onKeyDown);
-input.addEventListener("focus", () => hint.classList.add("is-hidden"));
-input.addEventListener("blur", () => hint.classList.remove("is-hidden"));
+// The clock only starts at the first typed letter; say so until then.
+function updateHint(): void {
+  const focused = document.activeElement === input;
+  const started = firstKeyAt !== null;
+  hint.textContent = !started
+    ? focused
+      ? "ready · the clock starts with your first letter"
+      : "click here or just start typing · the clock starts with your first letter"
+    : "click here to continue · esc for a summary";
+  hint.classList.toggle("is-hidden", started && focused);
+}
+updateHint();
+input.addEventListener("focus", updateHint);
+input.addEventListener("blur", updateHint);
 stage?.addEventListener("click", focusInput);
 document.addEventListener("keydown", (event) => {
   if (document.querySelector("dialog[open]")) return;
   const active = document.activeElement;
-  const typingElsewhere = active instanceof HTMLInputElement || active instanceof HTMLSelectElement || active instanceof HTMLTextAreaElement;
+  const typingElsewhere =
+    active instanceof HTMLInputElement ||
+    active instanceof HTMLTextAreaElement ||
+    (active instanceof Node && profileSelect.contains(active));
   if (active === input || typingElsewhere) return;
   if (event.key.length === 1 || event.key === "Escape") {
     event.preventDefault();
@@ -421,20 +463,107 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Profile picker
-for (const p of store.profiles) {
-  const option = document.createElement("option");
-  option.value = p.id;
+// Profile picker: a custom listbox (button + popup) that works the same in every browser.
+const profileOptions: HTMLLIElement[] = store.profiles.map((p) => {
+  const option = document.createElement("li");
+  option.id = `profile-option-${p.id}`;
+  option.className = "select-option";
+  option.setAttribute("role", "option");
+  option.setAttribute("aria-selected", String(p.id === profile.id));
+  option.dataset.id = p.id;
   option.textContent = `${p.name} · ${p.layout}`;
-  option.selected = p.id === profile.id;
-  profileSelect.append(option);
+  profileList.append(option);
+  return option;
+});
+profileCurrent.textContent = `${profile.name} · ${profile.layout}`;
+let activeOption = Math.max(0, store.profiles.findIndex((p) => p.id === profile.id));
+
+function setActiveOption(index: number): void {
+  activeOption = Math.min(profileOptions.length - 1, Math.max(0, index));
+  profileOptions.forEach((option, i) => option.classList.toggle("is-active", i === activeOption));
+  const option = profileOptions[activeOption];
+  if (option) {
+    profileList.setAttribute("aria-activedescendant", option.id);
+    option.scrollIntoView({ block: "nearest" });
+  }
 }
-profileSelect.addEventListener("change", () => {
+
+function openProfileMenu(): void {
+  profileSelect.dataset.open = "true";
+  profileButton.setAttribute("aria-expanded", "true");
+  setActiveOption(store.profiles.findIndex((p) => p.id === profile.id));
+  profileList.focus({ preventScroll: true });
+}
+
+function closeProfileMenu(returnFocus = true): void {
+  if (profileSelect.dataset.open !== "true") return;
+  profileSelect.dataset.open = "false";
+  profileButton.setAttribute("aria-expanded", "false");
+  if (returnFocus) profileButton.focus({ preventScroll: true });
+}
+
+function chooseProfile(index: number): void {
+  const chosen = store.profiles[index];
+  if (!chosen || chosen.id === profile.id) return closeProfileMenu();
   saveNow();
-  store.activeId = profileSelect.value;
+  store.activeId = chosen.id;
   saveStore(store);
   location.reload();
+}
+
+profileButton.addEventListener("click", () => {
+  if (profileSelect.dataset.open === "true") closeProfileMenu();
+  else openProfileMenu();
 });
+profileButton.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    openProfileMenu();
+  }
+});
+profileList.addEventListener("keydown", (event) => {
+  switch (event.key) {
+    case "ArrowDown":
+      setActiveOption(activeOption + 1);
+      break;
+    case "ArrowUp":
+      setActiveOption(activeOption - 1);
+      break;
+    case "Home":
+      setActiveOption(0);
+      break;
+    case "End":
+      setActiveOption(profileOptions.length - 1);
+      break;
+    case "Enter":
+    case " ":
+      chooseProfile(activeOption);
+      break;
+    case "Escape":
+      closeProfileMenu();
+      break;
+    case "Tab":
+      closeProfileMenu(false);
+      return;
+    default:
+      return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+});
+profileOptions.forEach((option, index) => {
+  option.addEventListener("pointermove", () => {
+    if (index !== activeOption) setActiveOption(index);
+  });
+  option.addEventListener("click", () => chooseProfile(index));
+});
+document.addEventListener("pointerdown", (event) => {
+  if (event.target instanceof Node && !profileSelect.contains(event.target)) closeProfileMenu(false);
+});
+profileList.addEventListener("focusout", (event) => {
+  if (!(event.relatedTarget instanceof Node && profileSelect.contains(event.relatedTarget))) closeProfileMenu(false);
+});
+
 newProfileButton.addEventListener("click", () => {
   profileDialog.querySelector("form")?.reset();
   profileDialog.showModal();

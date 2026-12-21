@@ -11,8 +11,19 @@
       <header class="topbar">
         <h1 class="logo">tiktik</h1>
         <div class="profile-picker">
-          <label for="profile-select">profile</label>
-          <select id="profile-select"></select>
+          <span id="profile-label">profile</span>
+          <div class="select" id="profile-select" data-open="false">
+            <button
+              type="button"
+              class="select-button"
+              id="profile-button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="profile-list"
+              aria-labelledby="profile-label profile-current"
+            ><span id="profile-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
+            <ul class="select-list" id="profile-list" role="listbox" aria-labelledby="profile-label" tabindex="-1"></ul>
+          </div>
           <button type="button" class="text-button" id="new-profile">+ new</button>
         </div>
       </header>
@@ -110,7 +121,15 @@
     <dialog class="dialog dialog-wide" id="summary-dialog" aria-labelledby="summary-title">
       <form method="dialog" class="dialog-form">
         <h2 class="dialog-title" id="summary-title">run summary</h2>
-        <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run"></svg>
+        <div class="summary-plot" id="summary-plot">
+          <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run"></svg>
+          <span class="summary-label summary-label-high" id="summary-label-high" aria-hidden="true"></span>
+          <span class="summary-label summary-label-low" id="summary-label-low" aria-hidden="true"></span>
+          <div class="summary-cursor" id="summary-cursor" aria-hidden="true" hidden>
+            <span class="summary-dot" id="summary-dot"></span>
+            <span class="summary-readout" id="summary-readout"></span>
+          </div>
+        </div>
         <dl class="facts summary-stats" id="summary-stats"></dl>
         <div class="dialog-actions">
           <button value="continue" class="text-button">continue</button>

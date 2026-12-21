@@ -86,6 +86,7 @@
   --text-small: var(--font-size-xs);
   --text-body: var(--font-size-sm);
   --text-strong: var(--font-size-md);
+  --text-logo: var(--font-size-lg);
   --text-display: clamp(1.75rem, 3.2vw, 2.5rem);
   --leading-tight: 1.2;
   --leading-normal: 1.5;

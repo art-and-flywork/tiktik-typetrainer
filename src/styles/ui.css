@@ -1,7 +1,6 @@
-/* Controls: buttons, selects and inputs share one height, inset and type size */
+/* Controls: buttons and inputs share one height, inset and type size */
 .text-button,
 .button,
-select,
 .input {
   min-height: var(--control-height);
   padding: 0 var(--control-padding-x);
@@ -47,7 +46,6 @@ select,
   font-weight: 600;
 }
 
-select,
 .input {
   color: var(--color-text);
   background: var(--color-surface);
@@ -165,9 +163,86 @@ select,
 }
 
 /* Run summary */
-.summary-chart {
-  width: 100%;
+.summary-plot {
+  position: relative;
   height: 160px;
+  cursor: crosshair;
+}
+
+.summary-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Range labels sit on the top and bottom grid lines, like the live graph */
+.summary-label {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  padding-right: var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.summary-label-high {
+  top: 0;
+}
+
+.summary-label-low {
+  top: calc(100% - 14px); /* bottom grid line, above the error ticks */
+}
+
+.summary-label:empty {
+  display: none;
+}
+
+/* Hover: a thin vertical line, a dot on the curve and the wpm at that moment */
+.summary-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  width: 0;
+  border-left: var(--border-width) solid var(--color-text-subtle);
+  pointer-events: none;
+}
+
+.summary-cursor[hidden] {
+  display: none;
+}
+
+.summary-dot {
+  position: absolute;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transform: translate(-50%, -50%);
+}
+
+.summary-readout {
+  position: absolute;
+  top: 0;
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-cursor[data-side="left"] .summary-readout {
+  left: auto;
+  right: var(--space-2);
 }
 
 .summary-grid {
@@ -300,110 +375,114 @@ select,
 }
 
 /*
- * Select: fully styled where customizable select is supported (appearance: base-select,
- * Chromium 135+ and Safari); elsewhere a tidy native select with our own chevron.
+ * Profile menu: our own listbox (button + popup), so it looks the same in every browser.
  */
-select {
-  appearance: none;
-  padding-right: calc(var(--control-padding-x) + 1.25em);
-  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
-    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
-  background-position:
-    calc(100% - var(--control-padding-x) - 5px) 50%,
-    calc(100% - var(--control-padding-x)) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-  cursor: pointer;
+.select {
+  position: relative;
 }
 
-select:hover {
+.select-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font: inherit;
+  font-size: var(--text-small);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.select-button:hover,
+.select-button[aria-expanded="true"] {
   border-color: var(--color-text-muted);
 }
 
-@supports (appearance: base-select) {
-  select,
-  ::picker(select) {
-    appearance: base-select;
-  }
+.select-chevron {
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 1.5px solid var(--color-text-muted);
+  border-bottom: 1.5px solid var(--color-text-muted);
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform var(--duration-base) var(--ease-out);
+}
 
-  select {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding-right: var(--control-padding-x);
-    background-image: none;
-  }
+.select-button[aria-expanded="true"] .select-chevron {
+  transform: translateY(25%) rotate(-135deg);
+}
 
-  select::picker-icon {
-    content: "";
-    width: 0.45em;
-    height: 0.45em;
-    border-right: 1.5px solid var(--color-text-muted);
-    border-bottom: 1.5px solid var(--color-text-muted);
-    transform: translateY(-25%) rotate(45deg);
-    transition: transform var(--duration-base) var(--ease-out);
-  }
+.select-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  min-width: 100%;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  translate: 0 calc(-1 * var(--space-1));
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) ease,
+    translate var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+}
 
-  select:open::picker-icon {
-    transform: translateY(25%) rotate(-135deg);
-  }
+.select-list:focus {
+  outline: none;
+}
 
-  ::picker(select) {
-    margin-top: var(--space-1);
-    padding: var(--space-1);
-    border: var(--border-width) solid var(--color-border-control);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
-    opacity: 0;
-    translate: 0 calc(-1 * var(--space-1));
-    transition:
-      opacity var(--duration-fast) ease,
-      translate var(--duration-fast) var(--ease-out),
-      overlay var(--duration-fast) allow-discrete,
-      display var(--duration-fast) allow-discrete;
-  }
+.select[data-open="true"] .select-list {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
 
-  ::picker(select):popover-open {
-    opacity: 1;
-    translate: 0 0;
-  }
+.select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
 
-  @starting-style {
-    ::picker(select):popover-open {
-      opacity: 0;
-      translate: 0 calc(-1 * var(--space-1));
-    }
-  }
+.select-option:hover,
+.select-option.is-active {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
 
-  select option {
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-    cursor: pointer;
-  }
+.select-list:focus-visible .select-option.is-active {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
 
-  select option:hover,
-  select option:focus-visible {
-    background: var(--color-surface);
-    color: var(--color-text);
-    outline: none;
-  }
+.select-option[aria-selected="true"] {
+  color: var(--color-text);
+}
 
-  select option:checked {
-    color: var(--color-text);
-  }
-
-  /* Replace the default checkmark with a small accent dot */
-  select option::checkmark {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    order: 1;
-    margin-left: auto;
-  }
+/* Small accent dot marks the current profile */
+.select-option[aria-selected="true"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-accent);
 }
