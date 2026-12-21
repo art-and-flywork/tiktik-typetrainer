@@ -60,7 +60,6 @@ body {
   margin-left: 50%;
   white-space: pre;
   width: max-content;
-  transition: transform 140ms ease-out;
   will-change: transform;
 }
 
@@ -100,9 +99,22 @@ body {
   }
 }
 
+.wpm {
+  margin: 0.25rem 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wpm abbr {
+  text-decoration: none;
+}
+
 .hint {
   position: absolute;
-  inset: auto 0 -2.5rem;
+  inset: -2.5rem 0 auto;
   margin: 0;
   text-align: center;
   color: var(--muted);
@@ -133,7 +145,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .line,
   .char {
     transition: none;
   }
