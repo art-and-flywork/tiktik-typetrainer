@@ -445,8 +445,8 @@ function updateHint(): void {
   hint.textContent = !started
     ? focused
       ? "ready · the clock starts with your first letter"
-      : "click here or just start typing · the clock starts with your first letter"
-    : "click here to continue · esc for a summary";
+      : "start typing · the clock starts with your first letter"
+    : "start typing to continue · esc for a summary";
   hint.classList.toggle("is-hidden", started && focused);
 }
 updateHint();
