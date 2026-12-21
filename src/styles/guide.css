@@ -67,25 +67,74 @@
   transform: translateY(1px);
 }
 
-.hand {
-  width: 5.5rem;
-  height: 4.5rem;
+/* Big hands (drawing by Matthijs), floating over the whole UI */
+.hands {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  /* Let the wrists run off the bottom of the screen */
+  transform: translateY(12%);
 }
 
-.finger {
-  fill: color-mix(in srgb, var(--finger-color, var(--color-text-subtle)) 14%, transparent);
-  stroke: color-mix(in srgb, var(--finger-color, var(--color-text-subtle)) 45%, transparent);
-  stroke-width: 1;
-  transition: fill var(--duration-fast) ease, stroke var(--duration-fast) ease;
+.hands-drawing {
+  width: min(100vw, 70rem);
+  height: auto;
+  aspect-ratio: 1774 / 887;
 }
 
-.finger.is-active {
-  fill: var(--finger-color);
-  stroke: var(--finger-color);
+.hand-ink {
+  flood-color: var(--color-text-subtle);
+  flood-opacity: 0.72;
 }
 
-.finger.is-weak {
-  stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 3 2;
+.fingertip {
+  fill: color-mix(in srgb, var(--finger-color) 18%, transparent);
+  stroke: color-mix(in srgb, var(--finger-color) 45%, transparent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-base) ease,
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* The finger to use next: bright, filled, with a glow */
+.fingertip.is-active {
+  opacity: 1;
+  transform: scale(1);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--finger-color) 30%, transparent));
+}
+
+/* Weak fingers: a clear red ring that breathes gently */
+.fingertip.is-weak:not(.is-active) {
+  opacity: 1;
+  fill: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  stroke: color-mix(in srgb, var(--color-danger) 80%, transparent);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  transform: scale(0.95);
+  animation: weak-pulse 2.4s ease-in-out infinite;
+}
+
+/* Weak and active at the same time: the finger colour fill, with the red ring */
+.fingertip.is-weak.is-active {
+  stroke: color-mix(in srgb, var(--color-danger) 80%, transparent);
+  stroke-width: 2.5;
+}
+
+@keyframes weak-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fingertip.is-weak {
+    animation: none;
+  }
 }

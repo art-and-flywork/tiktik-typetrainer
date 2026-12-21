@@ -75,6 +75,13 @@ export function renderSummaryStats(dl: HTMLElement, run: RunData): void {
   const focus = getFocus();
   const insights = getInsights();
   const weakest = insights.weakFingers.map((f) => FINGER_NAMES[f]).join(", ");
+  const pct = (n: number): string => `${Math.round(n * 100)}%`;
+  const speed = (rel: number): string =>
+    rel >= 1 ? `${Math.round((rel - 1) * 100)}% slower` : `${Math.round((1 - rel) * 100)}% faster`;
+  const hand = (h: "left" | "right"): string => {
+    const x = insights.hands[h];
+    return x.attempts ? `${pct(x.errorRate)} errors · ${speed(x.relativeSpeed)}` : "not enough data yet";
+  };
 
   const rows: Array<[string, string]> = [
     ["time", formatDuration(run.durationMs)],
@@ -84,6 +91,10 @@ export function renderSummaryStats(dl: HTMLElement, run: RunData): void {
     ["errors", `${run.errors} · ${run.corrections} corrected`],
     ["practice next", [...focus.weakLetters, ...focus.weakBigrams].join(" ") || "nothing stands out"],
     ["weakest finger", weakest || "none, nice"],
+    ["left hand", hand("left")],
+    ["right hand", hand("right")],
+    ["hesitations", `${pct(insights.rhythm.betweenWords)} between words · ${pct(insights.rhythm.withinWords)} within words`],
+    ["sticky combos", insights.stickyCombos.join(" ") || "none"],
   ];
   dl.replaceChildren();
   for (const [term, value] of rows) {

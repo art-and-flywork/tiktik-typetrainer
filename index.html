@@ -55,15 +55,9 @@
 
       <div class="dock">
       <section class="guide" id="guide" aria-hidden="true" hidden>
-        <svg class="hand" id="hand-left" focusable="false"></svg>
         <div class="keyboard" id="keyboard"></div>
-        <svg class="hand" id="hand-right" focusable="false"></svg>
       </section>
 
-      <section class="insights panel" id="insights" aria-labelledby="insights-title" hidden>
-        <h2 class="panel-title" id="insights-title">insights</h2>
-        <dl class="facts" id="insights-list"></dl>
-      </section>
       </div>
 
       <footer class="footer">
@@ -74,11 +68,25 @@
           focus <span id="stat-focus">–</span>
         </p>
         <div class="toggles">
-          <button type="button" class="text-button" id="toggle-fingers" aria-pressed="false">fingers</button>
-          <button type="button" class="text-button" id="toggle-insights" aria-pressed="false">insights</button>
+          <div class="helpers" id="helpers" data-open="false">
+            <button type="button" class="text-button helpers-toggle" id="helpers-toggle" aria-expanded="false" aria-controls="help-mode">helpers</button>
+            <fieldset class="segmented helpers-options" id="help-mode">
+              <legend class="visually-hidden">helpers</legend>
+              <div class="segmented-options">
+                <label><input type="radio" name="help" value="none" /><span>none</span></label>
+                <label><input type="radio" name="help" value="hands" /><span>hands</span></label>
+                <label><input type="radio" name="help" value="keyboard" /><span>keyboard</span></label>
+              </div>
+            </fieldset>
+          </div>
         </div>
       </footer>
     </main>
+
+    <!-- Big line-drawn hands, drawn over the whole UI when the finger guide is on -->
+    <div class="hands" id="hands" aria-hidden="true" hidden>
+      <svg class="hands-drawing" id="hands-drawing" focusable="false"></svg>
+    </div>
 
     <dialog class="dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
       <form method="dialog" class="dialog-form">

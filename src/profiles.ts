@@ -1,13 +1,13 @@
 import { emptyState, type TrainingState } from "./adaptive";
 
 export type LayoutId = "standard" | "sofle";
+export type HelpMode = "none" | "hands" | "keyboard";
 
 export interface Profile {
   id: string;
   name: string;
   layout: LayoutId;
-  showFingers: boolean;
-  showInsights: boolean;
+  help: HelpMode;
   training: TrainingState;
   createdAt: number;
 }
@@ -24,8 +24,7 @@ export function createProfile(name: string, layout: LayoutId): Profile {
     id: crypto.randomUUID(),
     name,
     layout,
-    showFingers: layout === "sofle",
-    showInsights: false,
+    help: layout === "sofle" ? "keyboard" : "none",
     training: emptyState(),
     createdAt: Date.now(),
   };
@@ -35,6 +34,14 @@ export function createProfile(name: string, layout: LayoutId): Profile {
 function normalize(p: Profile): Profile {
   const base = emptyState();
   const t = p.training ?? base;
+  // Older data used on/off switches instead of one help mode.
+  const legacy = p as Profile & { showFingers?: boolean; showHands?: boolean; showKeyboard?: boolean };
+  if (!p.help) {
+    p.help = legacy.showHands ? "hands" : legacy.showKeyboard || legacy.showFingers ? "keyboard" : "none";
+  }
+  delete legacy.showFingers;
+  delete legacy.showHands;
+  delete legacy.showKeyboard;
   return {
     ...createProfile(p.name ?? "Profile", p.layout ?? "standard"),
     ...p,

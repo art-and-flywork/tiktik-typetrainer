@@ -54,6 +54,7 @@
 }
 
 .toggles {
+  margin-left: auto;
   display: flex;
   gap: var(--control-gap);
 }

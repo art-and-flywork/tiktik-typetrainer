@@ -7,7 +7,6 @@ import {
   recordKeystroke,
   setTrainingState,
 } from "./adaptive";
-import { FINGER_NAMES } from "./fingers";
 import { renderGuide } from "./keyboard";
 import { activeProfile, createProfile, type LayoutId, loadStore, saveStore } from "./profiles";
 import { type RunSample, renderSummaryChart, renderSummaryStats } from "./summary";
@@ -64,10 +63,10 @@ const summaryDialog = requireEl<HTMLDialogElement>("summary-dialog");
 const summaryChart = requireEl<SVGSVGElement>("summary-chart");
 const summaryStats = requireEl<HTMLElement>("summary-stats");
 const guideEl = requireEl<HTMLElement>("guide");
-const insightsEl = requireEl<HTMLElement>("insights");
-const insightsList = requireEl<HTMLElement>("insights-list");
-const toggleFingers = requireEl<HTMLButtonElement>("toggle-fingers");
-const toggleInsights = requireEl<HTMLButtonElement>("toggle-insights");
+const handsEl = requireEl<HTMLElement>("hands");
+const helpMode = requireEl<HTMLFieldSetElement>("help-mode");
+const helpers = requireEl<HTMLDivElement>("helpers");
+const helpersToggle = requireEl<HTMLButtonElement>("helpers-toggle");
 
 // Profiles: everything learned is stored per keyboard profile.
 const store = loadStore();
@@ -75,8 +74,7 @@ const profile = activeProfile(store);
 setTrainingState(profile.training);
 const guide = renderGuide(
   requireEl<HTMLElement>("keyboard"),
-  requireEl<SVGSVGElement>("hand-left"),
-  requireEl<SVGSVGElement>("hand-right"),
+  requireEl<SVGSVGElement>("hands-drawing"),
   profile.layout,
 );
 const graphLabelHigh = requireEl<HTMLSpanElement>("graph-label-high");
@@ -185,32 +183,9 @@ function updateStats(): void {
   accuracyMeter.dataset.level = accuracy >= 96 ? "good" : accuracy >= 90 ? "ok" : "low";
 }
 
-const pct = (n: number): string => `${Math.round(n * 100)}%`;
-const speed = (rel: number): string => (rel >= 1 ? `${Math.round((rel - 1) * 100)}% slower` : `${Math.round((1 - rel) * 100)}% faster`);
 
 function updateInsights(): void {
-  const ins = getInsights();
-  guide.markWeak(ins.weakFingers);
-  if (insightsEl.hidden) return;
-  const handText = (h: "left" | "right"): string => {
-    const x = ins.hands[h];
-    return x.attempts ? `${pct(x.errorRate)} errors · ${speed(x.relativeSpeed)}` : "not enough data yet";
-  };
-  const rows: Array<[string, string]> = [
-    ["left hand", handText("left")],
-    ["right hand", handText("right")],
-    ["weak fingers", ins.weakFingers.map((f) => FINGER_NAMES[f]).join(", ") || "none"],
-    ["hesitations", `${pct(ins.rhythm.betweenWords)} between words · ${pct(ins.rhythm.withinWords)} within words`],
-    ["sticky combos", ins.stickyCombos.join(" ") || "none"],
-  ];
-  insightsList.replaceChildren();
-  for (const [term, value] of rows) {
-    const dt = document.createElement("dt");
-    dt.textContent = term;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    insightsList.append(dt, dd);
-  }
+  guide.markWeak(getInsights().weakFingers);
 }
 
 const SVG_NS_MARKS = "http://www.w3.org/2000/svg";
@@ -485,23 +460,60 @@ summaryDialog.addEventListener("close", () => {
 
 // Panel toggles, remembered per profile
 function applyToggles(): void {
-  guideEl.hidden = !profile.showFingers;
-  insightsEl.hidden = !profile.showInsights;
-  toggleFingers.setAttribute("aria-pressed", String(profile.showFingers));
-  toggleInsights.setAttribute("aria-pressed", String(profile.showInsights));
+  guideEl.hidden = profile.help !== "keyboard";
+  handsEl.hidden = profile.help !== "hands";
+  for (const radio of helpMode.querySelectorAll<HTMLInputElement>("input[name=help]")) {
+    radio.checked = radio.value === profile.help;
+  }
   updateInsights();
 }
-toggleFingers.addEventListener("click", () => {
-  profile.showFingers = !profile.showFingers;
-  applyToggles();
-  saveNow();
-  focusInput();
+// Helpers switch: a button that unfolds into the options and folds back after a choice or 5s idle
+const HELPERS_IDLE_MS = 5000;
+let helpersTimer: number | undefined;
+
+function setHelpersOpen(open: boolean): void {
+  helpers.dataset.open = String(open);
+  helpersToggle.setAttribute("aria-expanded", String(open));
+  window.clearTimeout(helpersTimer);
+  if (open) {
+    helpersTimer = window.setTimeout(() => setHelpersOpen(false), HELPERS_IDLE_MS);
+    helpMode.querySelector<HTMLInputElement>("input:checked")?.focus({ preventScroll: true });
+  }
+}
+
+helpersToggle.addEventListener("click", () => {
+  const open = helpers.dataset.open !== "true";
+  setHelpersOpen(open);
+  if (!open) focusInput();
 });
-toggleInsights.addEventListener("click", () => {
-  profile.showInsights = !profile.showInsights;
+// Any interaction with the open options restarts the 5 second countdown
+for (const type of ["pointermove", "keydown"]) {
+  helpMode.addEventListener(type, () => {
+    if (helpers.dataset.open === "true") setHelpersOpen(true);
+  });
+}
+helpMode.addEventListener("click", (event) => {
+  // A click on an option (also the current one) folds the switch back
+  if ((event.target as HTMLElement).closest("label")) {
+    window.setTimeout(() => {
+      setHelpersOpen(false);
+      focusInput();
+    }, 150);
+  }
+});
+helpMode.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" || event.key === "Enter") {
+    event.preventDefault();
+    event.stopPropagation();
+    setHelpersOpen(false);
+    focusInput();
+  }
+});
+helpMode.addEventListener("change", (event) => {
+  const value = (event.target as HTMLInputElement).value;
+  profile.help = value === "hands" || value === "keyboard" ? value : "none";
   applyToggles();
   saveNow();
-  focusInput();
 });
 window.addEventListener("beforeunload", saveNow);
 applyToggles();

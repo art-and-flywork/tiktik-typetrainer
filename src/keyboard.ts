@@ -1,3 +1,4 @@
+import handsUrl from "./assets/hands.png";
 import { FINGERS, type Finger, fingerFor } from "./fingers";
 import type { LayoutId } from "./profiles";
 
@@ -66,8 +67,7 @@ export interface FingerGuide {
 /** Render keyboard + two abstract hands into the given elements. */
 export function renderGuide(
   keyboardEl: HTMLElement,
-  leftHandEl: SVGSVGElement,
-  rightHandEl: SVGSVGElement,
+  handsEl: SVGSVGElement,
   layout: LayoutId,
 ): FingerGuide {
   const keys = layout === "sofle" ? sofleLayout() : standardLayout();
@@ -92,12 +92,11 @@ export function renderGuide(
     if (k.char) keyEls.set(k.char, el);
   }
 
-  const fingerEls = new Map<Finger, SVGRectElement>();
-  drawHand(leftHandEl, ["lp", "lr", "lm", "li", "lt"], fingerEls);
-  drawHand(rightHandEl, ["rt", "ri", "rm", "rr", "rp"], fingerEls);
+  const fingerEls = new Map<Finger, SVGElement>();
+  drawHands(handsEl, fingerEls);
 
   let activeKey: HTMLElement | null = null;
-  let activeFinger: SVGRectElement | null = null;
+  let activeFinger: SVGElement | null = null;
 
   return {
     highlight(char) {
@@ -117,29 +116,74 @@ export function renderGuide(
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-/** Five rounded bars per hand, ordered left to right as they appear on screen. */
-function drawHand(svg: SVGSVGElement, order: Finger[], out: Map<Finger, SVGRectElement>): void {
-  svg.replaceChildren();
-  const isLeft = order[0] === "lp";
-  // Finger lengths, from the outside in, with the thumb shortest and lowest.
-  const lengths: Record<string, number> = { p: 34, r: 46, m: 52, i: 44, t: 26 };
-  const w = 12;
-  const gap = 5;
-  order.forEach((finger, i) => {
-    const kind = finger[1];
-    const isThumb = kind === "t";
-    const h = lengths[kind];
-    const x = i * (w + gap) + (isThumb ? (isLeft ? 4 : -4) : 0);
-    const y = 70 - h - (isThumb ? -8 : 0);
-    const rect = document.createElementNS(SVG_NS, "rect");
-    rect.setAttribute("x", String(x));
-    rect.setAttribute("y", String(y));
-    rect.setAttribute("width", String(w));
-    rect.setAttribute("height", String(h));
-    rect.setAttribute("rx", "6");
-    rect.classList.add("finger", `finger-${finger}`);
-    svg.append(rect);
-    out.set(finger, rect);
+// Hand drawing by Matthijs: black lines on white, both hands in one 1774 × 887 image.
+const HANDS_WIDTH = 1774;
+const HANDS_HEIGHT = 887;
+
+// Centre of each fingernail in the image, and the size of the soft circle on it.
+const TIPS: Record<Finger, [number, number, number]> = {
+  lp: [353, 276, 44],
+  lr: [471, 191, 48],
+  lm: [578, 150, 50],
+  li: [677, 204, 48],
+  lt: [790, 488, 52],
+  rt: [995, 488, 52],
+  ri: [1102, 204, 48],
+  rm: [1198, 152, 50],
+  rr: [1306, 193, 48],
+  rp: [1424, 279, 44],
+};
+
+function svg<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+/**
+ * Draw the hand image with its white turned transparent and its lines recoloured to the
+ * theme, then a soft circle on every fingertip that lights up for the finger to use.
+ */
+function thinLines(): SVGElement {
+  const transfer = svg("feComponentTransfer", { in: "lines", result: "thin" });
+  transfer.append(svg("feFuncA", { type: "linear", slope: 2, intercept: -0.75 }));
+  return transfer;
+}
+
+function drawHands(root: SVGSVGElement, out: Map<Finger, SVGElement>): void {
+  root.replaceChildren();
+  root.setAttribute("viewBox", `0 0 ${HANDS_WIDTH} ${HANDS_HEIGHT}`);
+
+  const defs = svg("defs", {});
+  const filter = svg("filter", { id: "hand-ink", x: "0", y: "0", width: "1", height: "1" });
+  filter.append(
+    // Alpha = darkness of the line, colour comes from the flood below.
+    svg("feColorMatrix", {
+      in: "SourceGraphic",
+      type: "matrix",
+      values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.333 -0.333 -0.333 0 1",
+      result: "lines",
+    }),
+    // Slightly thinner lines: drop the soft outer edge of each line, keep its core
+    thinLines(),
+    svg("feFlood", { class: "hand-ink", result: "ink" }),
+    svg("feComposite", { in: "ink", in2: "thin", operator: "in" }),
+  );
+  defs.append(filter);
+
+  const tips = svg("g", { class: "fingertips" });
+  for (const [finger, [cx, cy, r]] of Object.entries(TIPS) as Array<[Finger, [number, number, number]]>) {
+    const tip = svg("circle", { cx, cy, r, class: `fingertip finger-${finger}` });
+    tips.append(tip);
+    out.set(finger, tip);
+  }
+
+  const image = svg("image", {
+    href: handsUrl,
+    width: HANDS_WIDTH,
+    height: HANDS_HEIGHT,
+    filter: "url(#hand-ink)",
+    class: "hand-image",
   });
-  svg.setAttribute("viewBox", `-6 0 ${5 * (w + gap) + 6} 80`);
+  root.append(defs, tips, image);
 }
