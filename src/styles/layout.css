@@ -1,4 +1,7 @@
-/* Page frame: header, the typing stage centred in the free space, the dock, the footer. */
+/*
+ * Page frame: header, the typing stage at a fixed height, the dock in the space below
+ * it, the footer. The stage never moves when the keyboard is switched on or off.
+ */
 .app {
   min-height: 100vh;
   max-width: var(--content-width);
@@ -6,7 +9,7 @@
   padding: var(--space-5) var(--space-6);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto auto 1fr auto;
   gap: var(--space-6);
 }
 
@@ -27,7 +30,8 @@
 }
 
 .stage {
-  align-self: center;
+  align-self: start;
+  margin-top: clamp(var(--space-6), 16vh, 12rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* the line is far wider than the screen */
   gap: var(--space-5);
@@ -41,6 +45,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
+  align-self: center;
   gap: var(--space-6);
 }
 
