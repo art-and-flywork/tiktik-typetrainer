@@ -11,6 +11,7 @@ export interface Stat {
   attempts: number;
   errorRate: number; // exponential moving average, 0..1
   avgMs: number; // exponential moving average of time to type it
+  hesitationRate?: number; // moving average, 0..1: how often you pause before it
 }
 
 export interface RhythmStat {
@@ -48,6 +49,7 @@ const ALPHA = 0.15; // weight of each new sample in the moving averages
 const MIN_ATTEMPTS = 4; // ignore items we have not seen often enough
 const MAX_INTERVAL_MS = 1500; // longer pauses are breaks, not slowness
 const WEAK_THRESHOLD = 0.35;
+const HESITATION_WEIGHT = 2; // pausing before a key often is a weakness too, not only errors
 const FINGER_WEIGHT = 0.5; // how much a weak finger makes its letters count as weak
 const MAX_WEAK = 3;
 const MAX_STRONG = 10;
@@ -67,11 +69,15 @@ export function getTrainingState(): TrainingState {
 
 const isLetter = (c: string): boolean => c >= "a" && c <= "z";
 
-function update(stat: Stat | undefined, correct: boolean, ms: number | null): Stat {
-  const s = stat ?? { attempts: 0, errorRate: 0, avgMs: 0 };
+function update(stat: Stat | undefined, correct: boolean, ms: number | null, hesitated: boolean | null): Stat {
+  const s = stat ?? { attempts: 0, errorRate: 0, avgMs: 0, hesitationRate: 0 };
   s.attempts++;
   s.errorRate += ALPHA * ((correct ? 0 : 1) - s.errorRate);
   if (ms !== null && correct) s.avgMs = s.avgMs === 0 ? ms : s.avgMs + ALPHA * (ms - s.avgMs);
+  if (hesitated !== null) {
+    const h = s.hesitationRate ?? 0;
+    s.hesitationRate = h + ALPHA * ((hesitated ? 1 : 0) - h);
+  }
   return s;
 }
 
@@ -100,9 +106,13 @@ export function recordKeystroke(
   const ms = intervalMs !== null && intervalMs < MAX_INTERVAL_MS ? intervalMs : null;
 
   // Rhythm: a hesitation is a clearly longer gap than usual, but not a real break.
+  // Pauses at the start of a word are mostly reading ahead, so only pauses inside a
+  // word count against a letter or letter pair.
+  let letterHesitation: boolean | null = null;
   if (ms !== null && correct && state.globalAvgMs > 0) {
     const hesitated = ms > Math.max(state.globalAvgMs * 2, state.globalAvgMs + 250);
     const between = expected === " " || previous === " ";
+    if (!between) letterHesitation = hesitated;
     updateRhythm(between ? state.rhythm.betweenWords : state.rhythm.withinWords, hesitated);
     if (hesitated && !between && previous && isLetter(previous) && isLetter(expected)) {
       for (const k of Object.keys(state.hesitations)) {
@@ -119,13 +129,13 @@ export function recordKeystroke(
   }
 
   const finger = fingerFor(expected);
-  if (finger) state.fingers[finger] = update(state.fingers[finger], correct, ms);
+  if (finger) state.fingers[finger] = update(state.fingers[finger], correct, ms, letterHesitation);
 
   if (!isLetter(expected)) return;
-  state.letters[expected] = update(state.letters[expected], correct, ms);
+  state.letters[expected] = update(state.letters[expected], correct, ms, letterHesitation);
   if (previous && isLetter(previous)) {
     const pair = previous + expected;
-    state.bigrams[pair] = update(state.bigrams[pair], correct, ms);
+    state.bigrams[pair] = update(state.bigrams[pair], correct, ms, letterHesitation);
   }
 }
 
@@ -136,7 +146,7 @@ export function recordCorrection(): void {
 function weakness(stat: Stat | undefined): number {
   if (!stat || stat.attempts < MIN_ATTEMPTS) return 0;
   const slowness = state.globalAvgMs > 0 && stat.avgMs > 0 ? Math.max(0, stat.avgMs / state.globalAvgMs - 1) : 0;
-  return stat.errorRate * 3 + slowness;
+  return stat.errorRate * 3 + slowness + (stat.hesitationRate ?? 0) * HESITATION_WEIGHT;
 }
 
 function letterWeakness(letter: string): number {

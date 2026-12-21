@@ -117,8 +117,10 @@
   /* Motion */
   --duration-fast: 150ms;
   --duration-base: 250ms;
+  --duration-medium: 320ms;
   --duration-slow: 600ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* smooth in and out, for size changes */
 
   /* Layout */
   --content-width: 100rem; /* 1600px: full width on laptops, a column only on very large screens */
@@ -131,6 +133,7 @@
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-medium: 0ms;
     --duration-slow: 0ms;
   }
 }

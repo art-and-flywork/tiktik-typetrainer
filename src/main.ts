@@ -18,6 +18,7 @@ interface Char {
   state: CharState;
   el: HTMLSpanElement;
   corrected: boolean; // was wrong (or erased) before and typed again
+  typedAt?: number; // when it was typed correctly, to take it back out of the WPM on backspace
 }
 
 type Mark = "error" | "correction";
@@ -322,6 +323,7 @@ function typeChar(key: string): void {
   if (ok) {
     correct++;
     correctTimes.push(now);
+    current.typedAt = now;
   } else {
     errors++;
     marks.set(current.el, "error");
@@ -357,7 +359,10 @@ function backspace(): void {
   const current = chars[index];
   if (current.state === "correct") {
     correct--;
-    correctTimes.pop();
+    // Take exactly this char's keystroke out of the WPM window (if it is still in it).
+    const at = correctTimes.lastIndexOf(current.typedAt ?? -1);
+    if (at !== -1) correctTimes.splice(at, 1);
+    current.typedAt = undefined;
   }
   current.state = "pending";
   current.corrected = true;
@@ -600,7 +605,16 @@ function applyToggles(): void {
 const HELPERS_IDLE_MS = 5000;
 let helpersTimer: number | undefined;
 
+// The switch animates to its exact width; measure it (fonts may change it after load).
+function measureHelpers(): void {
+  const inner = helpMode.querySelector<HTMLElement>(".segmented-options");
+  if (inner) helpers.style.setProperty("--options-width", `${inner.offsetWidth + 8}px`);
+}
+measureHelpers();
+document.fonts?.ready.then(measureHelpers);
+
 function setHelpersOpen(open: boolean): void {
+  if (open) measureHelpers();
   helpers.dataset.open = String(open);
   helpersToggle.setAttribute("aria-expanded", String(open));
   window.clearTimeout(helpersTimer);

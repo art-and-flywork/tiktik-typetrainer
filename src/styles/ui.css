@@ -345,6 +345,10 @@
 
 .helpers-toggle {
   border-color: var(--color-border-control);
+  transition:
+    color var(--duration-medium) var(--ease-standard),
+    border-color var(--duration-medium) var(--ease-standard),
+    background-color var(--duration-medium) var(--ease-standard);
 }
 
 .helpers[data-open="true"] .helpers-toggle {
@@ -353,25 +357,33 @@
   color: var(--color-text-muted);
 }
 
+/*
+ * The switch unfolds to its exact width (measured in main.ts as --options-width), so
+ * the motion is even from start to end. Opening: width first, then the options fade in.
+ * Closing: the options fade out first, then the width folds away.
+ */
 .helpers-options {
   /* Fieldsets default to min-content width, which would keep space reserved when folded */
   min-inline-size: 0;
-  max-width: 0;
+  width: 0;
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   transition:
-    max-width var(--duration-base) var(--ease-out),
-    opacity var(--duration-base) ease,
-    visibility 0s linear var(--duration-base);
+    width var(--duration-medium) var(--ease-standard) var(--duration-fast),
+    opacity var(--duration-fast) ease,
+    visibility 0s linear calc(var(--duration-medium) + var(--duration-fast));
 }
 
 .helpers[data-open="true"] .helpers-options {
-  max-width: 24rem;
+  width: var(--options-width, auto);
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s;
+  transition:
+    width var(--duration-medium) var(--ease-standard),
+    opacity var(--duration-base) ease calc(var(--duration-medium) * 0.4),
+    visibility 0s;
 }
 
 /*
