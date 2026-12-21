@@ -31,7 +31,7 @@
 
 .stage {
   align-self: start;
-  margin-top: clamp(var(--space-6), 16vh, 12rem);
+  margin-top: clamp(var(--space-5), 12vh, 10rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* the line is far wider than the screen */
   gap: var(--space-5);
@@ -62,4 +62,21 @@
   margin-left: auto;
   display: flex;
   gap: var(--control-gap);
+}
+
+/* Fixed rows, so the footer stays at the bottom also when the dock is hidden */
+.topbar {
+  grid-row: 1;
+}
+
+.stage {
+  grid-row: 2;
+}
+
+.dock {
+  grid-row: 3;
+}
+
+.footer {
+  grid-row: 4;
 }
