@@ -6,10 +6,15 @@ import {
   recordCorrection,
   recordKeystroke,
   setTrainingState,
+  setWordList,
 } from "./adaptive";
+import { setUiLanguage, t, translatePage } from "./i18n";
 import { renderGuide } from "./keyboard";
+import { LANGUAGES, iconSvg, languageById } from "./languages";
+import { createListbox } from "./listbox";
 import { pressLogo } from "./logo";
-import { activeProfile, createProfile, type LayoutId, loadStore, saveStore } from "./profiles";
+import { KEYMAPS, type KeymapId, setKeymap } from "./fingers";
+import { activeProfile, createProfile, LAYOUTS, type LayoutId, loadStore, saveStore } from "./profiles";
 import { type RunSample, initSummaryHover, renderSummaryChart, renderSummaryStats } from "./summary";
 
 type CharState = "pending" | "correct" | "incorrect";
@@ -60,9 +65,7 @@ const statAccuracy = requireEl<HTMLSpanElement>("stat-accuracy");
 const accuracyMeter = requireEl<HTMLParagraphElement>("accuracy-meter");
 const graphMarks = requireEl<SVGGElement>("graph-marks");
 const profileSelect = requireEl<HTMLDivElement>("profile-select");
-const profileButton = requireEl<HTMLButtonElement>("profile-button");
-const profileCurrent = requireEl<HTMLSpanElement>("profile-current");
-const profileList = requireEl<HTMLUListElement>("profile-list");
+const languageSelect = requireEl<HTMLDivElement>("language-select");
 const newProfileButton = requireEl<HTMLButtonElement>("new-profile");
 const profileDialog = requireEl<HTMLDialogElement>("profile-dialog");
 const summaryDialog = requireEl<HTMLDialogElement>("summary-dialog");
@@ -79,10 +82,17 @@ const helpersToggle = requireEl<HTMLButtonElement>("helpers-toggle");
 const store = loadStore();
 const profile = activeProfile(store);
 setTrainingState(profile.training);
+setKeymap(profile.keymap);
+// One language setting for the interface and the practice words.
+const language = languageById(store.language);
+setUiLanguage(language.id);
+setWordList(language.words);
+translatePage();
 const guide = renderGuide(
   requireEl<HTMLElement>("keyboard"),
   requireEl<SVGSVGElement>("hands-drawing"),
   profile.layout,
+  profile.keymap,
 );
 const graphLabelHigh = requireEl<HTMLSpanElement>("graph-label-high");
 const graphLabelLow = requireEl<HTMLSpanElement>("graph-label-low");
@@ -446,9 +456,9 @@ function updateHint(): void {
   const started = firstKeyAt !== null;
   hint.textContent = !started
     ? focused
-      ? "ready, the clock starts with your first letter"
-      : "start typing, the clock starts with your first letter"
-    : "start typing to continue · esc for a summary";
+      ? t("hintReady")
+      : t("hintStart")
+    : t("hintContinue");
   hint.classList.toggle("is-hidden", started && focused);
 }
 updateHint();
@@ -461,7 +471,7 @@ document.addEventListener("keydown", (event) => {
   const typingElsewhere =
     active instanceof HTMLInputElement ||
     active instanceof HTMLTextAreaElement ||
-    (active instanceof Node && profileSelect.contains(active));
+    (active instanceof Node && (profileSelect.contains(active) || languageSelect.contains(active)));
   if (active === input || typingElsewhere) return;
   if (event.key.length === 1 || event.key === "Escape") {
     event.preventDefault();
@@ -470,109 +480,36 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Profile picker: a custom listbox (button + popup) that works the same in every browser.
-const profileOptions: HTMLLIElement[] = store.profiles.map((p) => {
-  const option = document.createElement("li");
-  option.id = `profile-option-${p.id}`;
-  option.className = "select-option";
-  option.setAttribute("role", "option");
-  option.setAttribute("aria-selected", String(p.id === profile.id));
-  option.dataset.id = p.id;
-  option.textContent = `${p.name} · ${p.layout}`;
-  profileList.append(option);
-  return option;
-});
-profileCurrent.textContent = `${profile.name} · ${profile.layout}`;
-let activeOption = Math.max(0, store.profiles.findIndex((p) => p.id === profile.id));
-
-function setActiveOption(index: number): void {
-  activeOption = Math.min(profileOptions.length - 1, Math.max(0, index));
-  profileOptions.forEach((option, i) => option.classList.toggle("is-active", i === activeOption));
-  const option = profileOptions[activeOption];
-  if (option) {
-    profileList.setAttribute("aria-activedescendant", option.id);
-    option.scrollIntoView({ block: "nearest" });
-  }
-}
-
-function openProfileMenu(): void {
-  profileSelect.dataset.open = "true";
-  profileButton.setAttribute("aria-expanded", "true");
-  setActiveOption(store.profiles.findIndex((p) => p.id === profile.id));
-  profileList.focus({ preventScroll: true });
-}
-
-function closeProfileMenu(returnFocus = true): void {
-  if (profileSelect.dataset.open !== "true") return;
-  profileSelect.dataset.open = "false";
-  profileButton.setAttribute("aria-expanded", "false");
-  if (returnFocus) profileButton.focus({ preventScroll: true });
-}
-
-function chooseProfile(index: number): void {
-  const chosen = store.profiles[index];
-  if (!chosen || chosen.id === profile.id) return closeProfileMenu();
-  saveNow();
-  store.activeId = chosen.id;
-  saveStore(store);
-  location.reload();
-}
-
-profileButton.addEventListener("click", () => {
-  if (profileSelect.dataset.open === "true") closeProfileMenu();
-  else openProfileMenu();
-});
-profileButton.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    event.preventDefault();
-    openProfileMenu();
-  }
-});
-profileList.addEventListener("keydown", (event) => {
-  switch (event.key) {
-    case "ArrowDown":
-      setActiveOption(activeOption + 1);
-      break;
-    case "ArrowUp":
-      setActiveOption(activeOption - 1);
-      break;
-    case "Home":
-      setActiveOption(0);
-      break;
-    case "End":
-      setActiveOption(profileOptions.length - 1);
-      break;
-    case "Enter":
-    case " ":
-      chooseProfile(activeOption);
-      break;
-    case "Escape":
-      closeProfileMenu();
-      break;
-    case "Tab":
-      closeProfileMenu(false);
-      return;
-    default:
-      return;
-  }
-  event.preventDefault();
-  event.stopPropagation();
-});
-profileOptions.forEach((option, index) => {
-  option.addEventListener("pointermove", () => {
-    if (index !== activeOption) setActiveOption(index);
-  });
-  option.addEventListener("click", () => chooseProfile(index));
-});
-document.addEventListener("pointerdown", (event) => {
-  if (event.target instanceof Node && !profileSelect.contains(event.target)) closeProfileMenu(false);
-});
-profileList.addEventListener("focusout", (event) => {
-  if (!(event.relatedTarget instanceof Node && profileSelect.contains(event.relatedTarget))) closeProfileMenu(false);
-});
+// Profile and language pickers: custom listboxes that look the same in every browser.
+createListbox(
+  profileSelect,
+  store.profiles.map((p) => ({ id: p.id, label: `${p.name} · ${p.layout} ${KEYMAPS[p.keymap].name}` })),
+  profile.id,
+  (id) => {
+    saveNow();
+    store.activeId = id;
+    saveStore(store);
+    location.reload();
+  },
+);
+createListbox(
+  languageSelect,
+  LANGUAGES.map((l) => ({ id: l.id, label: l.name, html: iconSvg(l) })),
+  language.id,
+  (id) => {
+    saveNow();
+    store.language = languageById(id).id;
+    saveStore(store);
+    location.reload();
+  },
+);
 
 newProfileButton.addEventListener("click", () => {
   profileDialog.querySelector("form")?.reset();
+  // Suggest the letter layout that goes with the chosen language.
+  const suggested = language.id === "fr" ? "azerty" : language.id === "de" ? "qwertz" : "qwerty";
+  const radio = profileDialog.querySelector<HTMLInputElement>(`input[name="keymap"][value="${suggested}"]`);
+  if (radio) radio.checked = true;
   profileDialog.showModal();
 });
 profileDialog.addEventListener("close", () => {
@@ -581,9 +518,12 @@ profileDialog.addEventListener("close", () => {
   if (!form) return;
   const data = new FormData(form);
   const name = String(data.get("name") ?? "").trim() || "Profile";
-  const layout = (data.get("layout") === "sofle" ? "sofle" : "standard") as LayoutId;
+  const chosenLayout = String(data.get("layout"));
+  const layout = (LAYOUTS as readonly string[]).includes(chosenLayout) ? (chosenLayout as LayoutId) : "standard";
+  const chosenKeymap = String(data.get("keymap"));
+  const keymap = (chosenKeymap in KEYMAPS ? chosenKeymap : "qwerty") as KeymapId;
   saveNow();
-  const created = createProfile(name, layout);
+  const created = createProfile(name, layout, keymap);
   store.profiles.push(created);
   store.activeId = created.id;
   saveStore(store);

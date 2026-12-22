@@ -10,27 +10,42 @@
     <main class="app">
       <header class="topbar">
         <h1 class="logo"><span class="logo-tik" id="logo-left">tik</span><span class="logo-tik" id="logo-right">tik</span></h1>
+        <div class="pickers">
         <div class="profile-picker">
-          <span id="profile-label">profile</span>
+          <span id="language-label" data-i18n="language">language</span>
+          <div class="select select-language" id="language-select" data-open="false">
+            <button
+              type="button"
+              class="select-button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="language-list"
+              aria-labelledby="language-label language-current"
+            ><span class="select-current" id="language-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
+            <ul class="select-list" id="language-list" role="listbox" aria-labelledby="language-label" tabindex="-1"></ul>
+          </div>
+        </div>
+        <div class="profile-picker">
+          <span id="profile-label" data-i18n="profile">profile</span>
           <div class="select" id="profile-select" data-open="false">
             <button
               type="button"
               class="select-button"
-              id="profile-button"
               aria-haspopup="listbox"
               aria-expanded="false"
               aria-controls="profile-list"
               aria-labelledby="profile-label profile-current"
-            ><span id="profile-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
+            ><span class="select-current" id="profile-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
             <ul class="select-list" id="profile-list" role="listbox" aria-labelledby="profile-label" tabindex="-1"></ul>
           </div>
-          <button type="button" class="text-button" id="new-profile">+ new</button>
+          <button type="button" class="text-button" id="new-profile" data-i18n="newProfile">+ new</button>
+        </div>
         </div>
       </header>
 
       <section class="stage" aria-labelledby="stage-label">
-        <h2 id="stage-label" class="visually-hidden">Typing area</h2>
-        <label for="typing-input" class="visually-hidden">Type the words shown on screen</label>
+        <h2 id="stage-label" class="visually-hidden" data-i18n="typingArea">Typing area</h2>
+        <label for="typing-input" class="visually-hidden" data-i18n="typeLabel">Type the words shown on screen</label>
         <input
           id="typing-input"
           class="visually-hidden"
@@ -55,10 +70,10 @@
         </div>
         <div class="meters">
           <p class="meter meter-wpm">
-            <span id="stat-wpm">0</span> <abbr title="words per minute, last 10 seconds">wpm</abbr>
+            <span id="stat-wpm">0</span> <abbr title="words per minute, last 10 seconds" data-i18n="wpm" data-i18n-title="wpmTitle">wpm</abbr>
           </p>
           <p class="meter meter-accuracy" id="accuracy-meter">
-            <span id="stat-accuracy">100</span>% <abbr title="accuracy, last 100 keystrokes">acc</abbr>
+            <span id="stat-accuracy">100</span>% <abbr title="accuracy, last 100 keystrokes" data-i18n="acc" data-i18n-title="accTitle">acc</abbr>
           </p>
         </div>
         <p class="hint" id="hint">start typing, the clock starts with your first letter</p>
@@ -73,20 +88,20 @@
 
       <footer class="footer">
         <p class="stats" aria-live="polite">
-          <span id="stat-chars">0</span> correct ·
-          <span id="stat-errors">0</span> errors ·
-          <span id="stat-corrections">0</span> corrected ·
-          focus: <span id="stat-focus">–</span>
+          <span id="stat-chars">0</span> <span data-i18n="statCorrect">correct</span> ·
+          <span id="stat-errors">0</span> <span data-i18n="statErrors">errors</span> ·
+          <span id="stat-corrections">0</span> <span data-i18n="statCorrected">corrected</span> ·
+          <span data-i18n="statFocus">focus:</span> <span id="stat-focus">–</span>
         </p>
         <div class="toggles">
           <div class="helpers" id="helpers" data-open="false">
-            <button type="button" class="text-button helpers-toggle" id="helpers-toggle" aria-expanded="false" aria-controls="help-mode">helpers</button>
+            <button type="button" class="text-button helpers-toggle" id="helpers-toggle" aria-expanded="false" aria-controls="help-mode" data-i18n="helpers">helpers</button>
             <fieldset class="segmented helpers-options" id="help-mode">
-              <legend class="visually-hidden">helpers</legend>
+              <legend class="visually-hidden" data-i18n="helpers">helpers</legend>
               <div class="segmented-options">
-                <label><input type="radio" name="help" value="none" /><span>none</span></label>
-                <label><input type="radio" name="help" value="hands" /><span>hands</span></label>
-                <label><input type="radio" name="help" value="keyboard" /><span>keyboard</span></label>
+                <label><input type="radio" name="help" value="none" /><span data-i18n="helpNone">none</span></label>
+                <label><input type="radio" name="help" value="hands" /><span data-i18n="helpHands">hands</span></label>
+                <label><input type="radio" name="help" value="keyboard" /><span data-i18n="helpKeyboard">keyboard</span></label>
               </div>
             </fieldset>
           </div>
@@ -101,28 +116,40 @@
 
     <dialog class="dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
       <form method="dialog" class="dialog-form">
-        <h2 class="dialog-title" id="profile-dialog-title">new profile</h2>
+        <h2 class="dialog-title" id="profile-dialog-title" data-i18n="newProfileTitle">new profile</h2>
         <label class="field">
-          <span>name</span>
-          <input class="input" name="name" required maxlength="40" autocomplete="off" placeholder="e.g. Sofle" />
+          <span data-i18n="name">name</span>
+          <input class="input" name="name" required maxlength="40" autocomplete="off" placeholder="e.g. Sofle" data-i18n-placeholder="namePlaceholder" />
         </label>
         <fieldset class="field">
-          <legend>keyboard</legend>
-          <label class="radio"><input type="radio" name="layout" value="standard" checked /> standard (row staggered)</label>
-          <label class="radio"><input type="radio" name="layout" value="sofle" /> sofle (split, column staggered)</label>
+          <legend data-i18n="keyboard">keyboard</legend>
+          <label class="radio"><input type="radio" name="layout" value="standard" checked /> <span data-i18n="layoutStandard">standard (row staggered)</span></label>
+          <label class="radio"><input type="radio" name="layout" value="split" /> <span data-i18n="layoutSplit">split (row staggered)</span></label>
+          <label class="radio"><input type="radio" name="layout" value="sofle" /> <span data-i18n="layoutSofle">sofle (split, column staggered)</span></label>
+          <label class="radio"><input type="radio" name="layout" value="corne" /> <span data-i18n="layoutCorne">corne (compact split, column staggered)</span></label>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i18n="keymap">letter layout</legend>
+          <div class="radio-row">
+            <label class="radio"><input type="radio" name="keymap" value="qwerty" checked /> QWERTY</label>
+            <label class="radio"><input type="radio" name="keymap" value="azerty" /> AZERTY</label>
+            <label class="radio"><input type="radio" name="keymap" value="qwertz" /> QWERTZ</label>
+            <label class="radio"><input type="radio" name="keymap" value="colemak" /> Colemak</label>
+            <label class="radio"><input type="radio" name="keymap" value="dvorak" /> Dvorak</label>
+          </div>
         </fieldset>
         <div class="dialog-actions">
-          <button value="cancel" formnovalidate class="text-button">cancel</button>
-          <button value="create" class="button">create</button>
+          <button value="cancel" formnovalidate class="text-button" data-i18n="cancel">cancel</button>
+          <button value="create" class="button" data-i18n="create">create</button>
         </div>
       </form>
     </dialog>
 
     <dialog class="dialog dialog-wide" id="summary-dialog" aria-labelledby="summary-title">
       <form method="dialog" class="dialog-form">
-        <h2 class="dialog-title" id="summary-title">run summary</h2>
+        <h2 class="dialog-title" id="summary-title" data-i18n="summaryTitle">run summary</h2>
         <div class="summary-plot" id="summary-plot">
-          <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run"></svg>
+          <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run" data-i18n-aria-label="chartLabel"></svg>
           <span class="summary-label summary-label-high" id="summary-label-high" aria-hidden="true"></span>
           <span class="summary-label summary-label-low" id="summary-label-low" aria-hidden="true"></span>
           <div class="summary-cursor" id="summary-cursor" aria-hidden="true" hidden>
@@ -132,8 +159,8 @@
         </div>
         <dl class="facts summary-stats" id="summary-stats"></dl>
         <div class="dialog-actions">
-          <button value="continue" class="text-button">continue</button>
-          <button value="new" class="button">new run</button>
+          <button value="continue" class="text-button" data-i18n="continue">continue</button>
+          <button value="new" class="button" data-i18n="newRun">new run</button>
         </div>
       </form>
     </dialog>

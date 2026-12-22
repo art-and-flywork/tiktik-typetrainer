@@ -1,5 +1,5 @@
 import handsUrl from "./assets/hands.png";
-import { FINGERS, type Finger, fingerFor } from "./fingers";
+import { FINGERS, type Finger, KEYMAPS, type KeymapId, fingerFor } from "./fingers";
 import type { LayoutId } from "./profiles";
 
 /** A key on the guide, positioned in key units (1 = one key width). */
@@ -17,47 +17,79 @@ function key(label: string, x: number, y: number, w = 1, fingerOverride?: Finger
   return { label, char, x, y, w, finger: fingerOverride ?? (char ? fingerFor(char) : null) };
 }
 
-function standardLayout(): KeyDef[] {
-  const rows: Array<[string, number]> = [
-    ["qwertyuiop", 0],
-    ["asdfghjkl;", 0.25],
-    ["zxcvbnm,./", 0.75],
-  ];
+/** Classic row-staggered board. */
+function standardBoard(rows: readonly string[]): KeyDef[] {
+  const offsets = [0, 0.25, 0.75];
   const keys: KeyDef[] = [];
-  rows.forEach(([letters, offset], y) => {
-    [...letters].forEach((c, x) => keys.push(key(c, x + offset, y)));
-  });
+  rows.forEach((letters, y) => [...letters].forEach((c, x) => keys.push(key(c, x + offsets[y], y))));
   keys.push(key("space", 2.5, 3, 5, "rt"));
   return keys;
 }
 
-/** Sofle: split, 6 columns per half, column stagger, QWERTY. Space on the right inner thumb. */
-function sofleLayout(): KeyDef[] {
-  const left = [
-    ["", "q", "w", "e", "r", "t"],
-    ["", "a", "s", "d", "f", "g"],
-    ["", "z", "x", "c", "v", "b"],
-  ];
-  const right = [
-    ["y", "u", "i", "o", "p", ""],
-    ["h", "j", "k", "l", ";", ""],
-    ["n", "m", ",", ".", "/", ""],
-  ];
-  const leftStagger = [0.45, 0.45, 0.2, 0, 0.2, 0.3];
-  const rightStagger = [...leftStagger].reverse();
-  const rightStart = 7.4;
+/** Split row-staggered board (like the Kinesis Freestyle or Logitech Ergo): two halves, two space bars. */
+function splitRowBoard(rows: readonly string[]): KeyDef[] {
+  const offsets = [0, 0.25, 0.75];
+  const gap = 1.6;
   const keys: KeyDef[] = [];
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 6; col++) {
-      keys.push(key(left[row][col], col, row + leftStagger[col]));
-      keys.push(key(right[row][col], rightStart + col, row + rightStagger[col]));
-    }
-  }
-  // Thumb clusters
-  keys.push(key("", 2.7, 3.55), key("", 3.75, 3.6), key("", 4.85, 3.75, 1, "lt"));
-  keys.push(key("space", rightStart + 0.15, 3.75, 1, "rt"), key("", rightStart + 1.25, 3.6), key("", rightStart + 2.3, 3.55));
+  rows.forEach((letters, y) =>
+    [...letters].forEach((c, x) => keys.push(key(c, x + offsets[y] + (x >= 5 ? gap : 0), y))),
+  );
+  keys.push(key("", 1.5, 3, 3.5, "lt"), key("space", 5.5 + gap, 3, 3.5, "rt"));
   return keys;
 }
+
+/**
+ * Column-staggered split board, 6 columns per half (outer column blank here).
+ * `stagger` is the vertical offset per column of the left half; the right half mirrors it.
+ */
+function columnBoard(
+  rows: readonly string[],
+  stagger: readonly number[],
+  rightStart: number,
+  thumbs: (rightStart: number) => KeyDef[],
+): KeyDef[] {
+  const rightStagger = [...stagger].reverse();
+  const keys: KeyDef[] = [];
+  for (let row = 0; row < 3; row++) {
+    const letters = [...rows[row]];
+    for (let col = 0; col < 6; col++) {
+      keys.push(key(col === 0 ? "" : letters[col - 1], col, row + stagger[col]));
+      keys.push(key(col === 5 ? "" : letters[col + 5], rightStart + col, row + rightStagger[col]));
+    }
+  }
+  return [...keys, ...thumbs(rightStart)];
+}
+
+/** Sofle: gentle stagger, thumb keys in an arc. Space on the right inner thumb. */
+function sofleBoard(rows: readonly string[]): KeyDef[] {
+  return columnBoard(rows, [0.45, 0.45, 0.2, 0, 0.2, 0.3], 7.4, (r) => [
+    key("", 2.7, 3.55),
+    key("", 3.75, 3.6),
+    key("", 4.85, 3.75, 1, "lt"),
+    key("space", r + 0.15, 3.75, 1, "rt"),
+    key("", r + 1.25, 3.6),
+    key("", r + 2.3, 3.55),
+  ]);
+}
+
+/** Corne: compact 3×6 with a stronger pinky stagger and three thumb keys tucked under each half. */
+function corneBoard(rows: readonly string[]): KeyDef[] {
+  return columnBoard(rows, [0.6, 0.6, 0.25, 0, 0.25, 0.4], 7.2, (r) => [
+    key("", 3.1, 3.55),
+    key("", 4.15, 3.6),
+    key("", 5.2, 3.7, 1.1, "lt"),
+    key("space", r - 0.3, 3.7, 1.1, "rt"),
+    key("", r + 0.85, 3.6),
+    key("", r + 1.9, 3.55),
+  ]);
+}
+
+const BOARDS: Record<LayoutId, (rows: readonly string[]) => KeyDef[]> = {
+  standard: standardBoard,
+  split: splitRowBoard,
+  sofle: sofleBoard,
+  corne: corneBoard,
+};
 
 export interface FingerGuide {
   highlight(char: string | null): void;
@@ -69,8 +101,9 @@ export function renderGuide(
   keyboardEl: HTMLElement,
   handsEl: SVGSVGElement,
   layout: LayoutId,
+  keymap: KeymapId,
 ): FingerGuide {
-  const keys = layout === "sofle" ? sofleLayout() : standardLayout();
+  const keys = (BOARDS[layout] ?? standardBoard)(KEYMAPS[keymap].rows);
   keyboardEl.replaceChildren();
   keyboardEl.dataset.layout = layout;
   const width = Math.max(...keys.map((k) => k.x + (k.w ?? 1)));

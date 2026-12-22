@@ -1,5 +1,5 @@
 import { getFocus, getInsights } from "./adaptive";
-import { FINGER_NAMES } from "./fingers";
+import { fingerName, t } from "./i18n";
 
 export interface RunSample {
   t: number; // seconds since the run started
@@ -108,7 +108,7 @@ export function renderSummaryChart(svg: SVGSVGElement, run: RunData): void {
 
   const labelHigh = document.getElementById("summary-label-high");
   const labelLow = document.getElementById("summary-label-low");
-  if (labelHigh) labelHigh.textContent = `${high} wpm`;
+  if (labelHigh) labelHigh.textContent = `${high} ${t("wpm")}`;
   if (labelLow) labelLow.textContent = `${low}`;
 
   const defs = el("defs", {});
@@ -143,24 +143,24 @@ export function initSummaryHover(plot: HTMLElement): void {
     if (!scale) return;
     const rect = plot.getBoundingClientRect();
     const fx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const t = scale.tMin + fx * (scale.tMax - scale.tMin);
+    const at = scale.tMin + fx * (scale.tMax - scale.tMin);
     // Nearest sample in time (samples are sorted by t).
     const { samples } = scale;
     let lo = 0;
     let hi = samples.length - 1;
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
-      if (samples[mid].t < t) lo = mid;
+      if (samples[mid].t < at) lo = mid;
       else hi = mid;
     }
-    const s = Math.abs(samples[lo].t - t) <= Math.abs(samples[hi].t - t) ? samples[lo] : samples[hi];
+    const s = Math.abs(samples[lo].t - at) <= Math.abs(samples[hi].t - at) ? samples[lo] : samples[hi];
     const px = ((s.t - scale.tMin) / (scale.tMax - scale.tMin)) * 100;
     const py = (1 - (s.wpm - scale.low) / (scale.high - scale.low)) * PLOT_BOTTOM * 100;
     cursor.hidden = false;
     cursor.style.left = `${px}%`;
     cursor.dataset.side = px > 75 ? "left" : "right";
     dot.style.top = `${py}%`;
-    readout.textContent = `${Math.round(s.wpm)} wpm · ${formatDuration(s.t * 1000)}`;
+    readout.textContent = `${Math.round(s.wpm)} ${t("wpm")} · ${formatDuration(s.t * 1000)}`;
   });
   plot.addEventListener("pointerleave", () => {
     cursor.hidden = true;
@@ -175,27 +175,30 @@ export function renderSummaryStats(dl: HTMLElement, run: RunData): void {
   const accuracy = typed > 0 ? (run.correct / typed) * 100 : 100;
   const focus = getFocus();
   const insights = getInsights();
-  const weakest = insights.weakFingers.map((f) => FINGER_NAMES[f]).join(", ");
+  const weakest = insights.weakFingers.map(fingerName).join(", ");
   const pct = (n: number): string => `${Math.round(n * 100)}%`;
   const speed = (rel: number): string =>
-    rel >= 1 ? `${Math.round((rel - 1) * 100)}% slower` : `${Math.round((1 - rel) * 100)}% faster`;
+    rel >= 1 ? t("slower", { n: Math.round((rel - 1) * 100) }) : t("faster", { n: Math.round((1 - rel) * 100) });
   const hand = (h: "left" | "right"): string => {
     const x = insights.hands[h];
-    return x.attempts ? `${pct(x.errorRate)} errors · ${speed(x.relativeSpeed)}` : "not enough data yet";
+    return x.attempts ? t("handStats", { errors: pct(x.errorRate), speed: speed(x.relativeSpeed) }) : t("notEnoughData");
   };
 
   const rows: Array<[string, string]> = [
-    ["time", formatDuration(run.durationMs)],
-    ["average", `${Math.round(avg)} wpm`],
-    ["peak", `${Math.round(peak)} wpm`],
-    ["accuracy", `${accuracy.toFixed(1)}%`],
-    ["errors", `${run.errors} · ${run.corrections} corrected`],
-    ["practice next", [...focus.weakLetters, ...focus.weakBigrams].join(" ") || "nothing stands out"],
-    ["weakest finger", weakest || "none, nice"],
-    ["left hand", hand("left")],
-    ["right hand", hand("right")],
-    ["hesitations", `${pct(insights.rhythm.betweenWords)} between words · ${pct(insights.rhythm.withinWords)} within words`],
-    ["sticky combos", insights.stickyCombos.join(" ") || "none"],
+    [t("time"), formatDuration(run.durationMs)],
+    [t("average"), `${Math.round(avg)} ${t("wpm")}`],
+    [t("peak"), `${Math.round(peak)} ${t("wpm")}`],
+    [t("accuracy"), `${accuracy.toFixed(1)}%`],
+    [t("errors"), `${run.errors} · ${t("correctedCount", { n: run.corrections })}`],
+    [t("practiceNext"), [...focus.weakLetters, ...focus.weakBigrams].join(" ") || t("nothingStandsOut")],
+    [t("weakestFinger"), weakest || t("noneNice")],
+    [t("leftHand"), hand("left")],
+    [t("rightHand"), hand("right")],
+    [
+      t("hesitations"),
+      t("hesitationStats", { between: pct(insights.rhythm.betweenWords), within: pct(insights.rhythm.withinWords) }),
+    ],
+    [t("stickyCombos"), insights.stickyCombos.join(" ") || t("none")],
   ];
   dl.replaceChildren();
   for (const [term, value] of rows) {

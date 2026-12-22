@@ -1,12 +1,17 @@
+import { KEYMAPS, type KeymapId } from "./fingers";
+import { LANGUAGES, type LanguageId } from "./languages";
 import { emptyState, type TrainingState } from "./adaptive";
 
-export type LayoutId = "standard" | "sofle";
+/** Board shape. Older profiles only had "standard" and "sofle". */
+export type LayoutId = "standard" | "split" | "sofle" | "corne";
+export const LAYOUTS: readonly LayoutId[] = ["standard", "split", "sofle", "corne"];
 export type HelpMode = "none" | "hands" | "keyboard";
 
 export interface Profile {
   id: string;
   name: string;
   layout: LayoutId;
+  keymap: KeymapId;
   help: HelpMode;
   training: TrainingState;
   createdAt: number;
@@ -17,16 +22,29 @@ export interface Profile {
 interface Store {
   activeId: string;
   profiles: Profile[];
+  /** Language of the interface and the practice words. */
+  language: LanguageId;
+}
+
+/** First visit: follow the browser's language when we have it. */
+function defaultLanguage(): LanguageId {
+  for (const tag of navigator.languages ?? [navigator.language]) {
+    const id = tag.slice(0, 2).toLowerCase();
+    if (LANGUAGES.some((l) => l.id === id)) return id as LanguageId;
+  }
+  return "en";
 }
 
 const STORAGE_KEY = "tiktik.v1";
 
-export function createProfile(name: string, layout: LayoutId): Profile {
+export function createProfile(name: string, layout: LayoutId, keymap: KeymapId = "qwerty"): Profile {
   return {
     id: crypto.randomUUID(),
     name,
     layout,
-    help: layout === "sofle" ? "keyboard" : "none",
+    keymap,
+    // On a split board the keyboard guide is useful from the start.
+    help: layout === "standard" ? "none" : "keyboard",
     training: emptyState(),
     createdAt: Date.now(),
   };
@@ -47,6 +65,8 @@ function normalize(p: Profile): Profile {
   return {
     ...createProfile(p.name ?? "Profile", p.layout ?? "standard"),
     ...p,
+    layout: LAYOUTS.includes(p.layout) ? p.layout : "standard",
+    keymap: p.keymap && p.keymap in KEYMAPS ? p.keymap : "qwerty",
     training: {
       ...base,
       ...t,
@@ -64,14 +84,15 @@ export function loadStore(): Store {
       if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
         const profiles = parsed.profiles.map(normalize);
         const activeId = profiles.some((p) => p.id === parsed.activeId) ? parsed.activeId : profiles[0].id;
-        return { activeId, profiles };
+        const language = LANGUAGES.some((l) => l.id === parsed.language) ? parsed.language : defaultLanguage();
+        return { activeId, profiles, language };
       }
     }
   } catch {
     // Corrupt data: start fresh rather than break the app.
   }
   const first = createProfile("Default", "standard");
-  return { activeId: first.id, profiles: [first] };
+  return { activeId: first.id, profiles: [first], language: defaultLanguage() };
 }
 
 export function saveStore(store: Store): void {

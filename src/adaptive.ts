@@ -1,5 +1,4 @@
 import { FINGERS, type Finger, type Hand, fingerFor, handOf } from "./fingers";
-import { EXTRA_WORDS, WORDS } from "./words";
 
 /**
  * Learns which letters, letter pairs (bigrams) and fingers are weak or strong, and picks
@@ -54,7 +53,12 @@ const FINGER_WEIGHT = 0.5; // how much a weak finger makes its letters count as 
 const MAX_WEAK = 3;
 const MAX_STRONG = 10;
 
-const ALL_WORDS: readonly string[] = [...new Set([...WORDS, ...EXTRA_WORDS])];
+let ALL_WORDS: readonly string[] = [];
+
+/** The words to practise with: the chosen language's list. */
+export function setWordList(words: readonly string[]): void {
+  ALL_WORDS = words;
+}
 
 let state: TrainingState = emptyState();
 const recentResults: boolean[] = []; // last typed chars this session, true = correct
@@ -259,14 +263,15 @@ function strongShare(word: string, f: Focus): number {
   return strong / word.length;
 }
 
-function pickFrom(candidates: string[], avoid: string | null): string {
-  const pool = candidates.filter((w) => w !== avoid);
+function pickFrom(candidates: string[], avoid: readonly string[]): string {
+  const pool = candidates.filter((w) => !avoid.includes(w));
   const list = pool.length ? pool : candidates;
   return list[Math.floor(Math.random() * list.length)];
 }
 
 let wordsSinceFocus = 0;
-let lastWord: string | null = null;
+const recentWords: string[] = []; // not repeated within a few words, so lines stay varied
+const RECENT_WORDS = 8;
 
 /**
  * Next words to show. Roughly every third word targets a weak item (less often when
@@ -288,18 +293,19 @@ export function nextWords(count: number): string[] {
         .map((w) => ({ w, s: weakHits(w, f) * 2 + strongShare(w, f) }))
         .sort((a, b) => b.s - a.s);
       word = scored.length
-        ? pickFrom(scored.slice(0, 12).map((x) => x.w), lastWord)
-        : pickFrom([...ALL_WORDS], lastWord);
+        ? pickFrom(scored.slice(0, 12).map((x) => x.w), recentWords)
+        : pickFrom([...ALL_WORDS], recentWords);
     } else {
       // Comfort words: no weak items, mostly strong letters.
       const comfortable = ALL_WORDS.filter((w) => weakHits(w, f) === 0)
         .map((w) => ({ w, s: strongShare(w, f) + Math.random() * 0.3 }))
         .sort((a, b) => b.s - a.s);
       const pool = comfortable.slice(0, Math.max(40, Math.floor(comfortable.length * 0.4)));
-      word = pickFrom(pool.map((x) => x.w), lastWord);
+      word = pickFrom(pool.map((x) => x.w), recentWords);
     }
     out.push(word);
-    lastWord = word;
+    recentWords.push(word);
+    if (recentWords.length > RECENT_WORDS) recentWords.shift();
   }
   return out;
 }

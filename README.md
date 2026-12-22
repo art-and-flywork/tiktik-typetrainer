@@ -20,7 +20,8 @@ Esc opens a summary of the run.
 - Live WPM graph under the text with a range that follows your own speed, error and correction markers
 - Rolling WPM (last 10 s) and accuracy (last 100 keys)
 - Adaptive word choice: weak letters, letter pairs and fingers are practiced more, mixed with strong ones
-- Profiles per keyboard (standard or Sofle), progress saved in the browser
+- Profiles per keyboard: standard, split, Sofle or Corne, with QWERTY, AZERTY, QWERTZ, Colemak or Dvorak; progress saved in the browser
+- Languages: English, Dutch, French, Spanish and German, for both the practice words and the interface
 - Helpers: line-drawn hands or a keyboard map showing the finger to use next
 - Run summary (Esc) with an overview chart and insights per hand, finger and rhythm
 
