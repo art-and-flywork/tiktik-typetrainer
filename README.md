@@ -34,4 +34,4 @@ Esc opens a summary of the run.
 
 Copyright (C) 2026 Art and Flywork
 
-tiktik is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+tiktik is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. If you run a modified version on a server, you must offer its source code to its users. See [LICENSE](LICENSE).
