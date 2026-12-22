@@ -8,6 +8,7 @@ import {
   setTrainingState,
 } from "./adaptive";
 import { renderGuide } from "./keyboard";
+import { pressLogo } from "./logo";
 import { activeProfile, createProfile, type LayoutId, loadStore, saveStore } from "./profiles";
 import { type RunSample, initSummaryHover, renderSummaryChart, renderSummaryStats } from "./summary";
 
@@ -317,6 +318,7 @@ function typeChar(key: string): void {
   const ok = key === current.value;
 
   recordKeystroke(current.value, previous, ok, lastKeyAt === null ? null : now - lastKeyAt);
+  pressLogo(current.value);
   lastKeyAt = now;
 
   current.state = ok ? "correct" : "incorrect";

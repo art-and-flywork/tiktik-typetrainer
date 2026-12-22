@@ -29,6 +29,11 @@
   color: var(--color-accent);
 }
 
+.logo-tik {
+  display: inline-block;
+  transform-origin: 50% 100%; /* squash from the baseline, like a key being pressed */
+}
+
 .stage {
   align-self: start;
   margin-top: clamp(var(--space-5), 12vh, 10rem);
