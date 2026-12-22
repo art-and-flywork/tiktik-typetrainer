@@ -66,7 +66,6 @@ const accuracyMeter = requireEl<HTMLParagraphElement>("accuracy-meter");
 const graphMarks = requireEl<SVGGElement>("graph-marks");
 const profileSelect = requireEl<HTMLDivElement>("profile-select");
 const languageSelect = requireEl<HTMLDivElement>("language-select");
-const newProfileButton = requireEl<HTMLButtonElement>("new-profile");
 const profileDialog = requireEl<HTMLDialogElement>("profile-dialog");
 const summaryDialog = requireEl<HTMLDialogElement>("summary-dialog");
 const summaryChart = requireEl<SVGSVGElement>("summary-chart");
@@ -481,11 +480,22 @@ document.addEventListener("keydown", (event) => {
 });
 
 // Profile and language pickers: custom listboxes that look the same in every browser.
+const NEW_PROFILE = "__new";
+const KEY_ICON =
+  '<svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><rect x="6.5" y="6.5" width="11" height="9" rx="1.5"/><path d="M10 11h4"/></svg>';
 createListbox(
   profileSelect,
-  store.profiles.map((p) => ({ id: p.id, label: `${p.name} · ${p.layout} ${KEYMAPS[p.keymap].name}` })),
+  [
+    ...store.profiles.map((p) => ({
+      id: p.id,
+      label: `${p.name} · ${p.layout} ${KEYMAPS[p.keymap].name}`,
+      button: { html: KEY_ICON, label: p.name },
+    })),
+    { id: NEW_PROFILE, label: t("newProfile"), action: true },
+  ],
   profile.id,
   (id) => {
+    if (id === NEW_PROFILE) return openNewProfile();
     saveNow();
     store.activeId = id;
     saveStore(store);
@@ -494,7 +504,7 @@ createListbox(
 );
 createListbox(
   languageSelect,
-  LANGUAGES.map((l) => ({ id: l.id, label: l.name, html: iconSvg(l) })),
+  LANGUAGES.map((l) => ({ id: l.id, label: l.name, html: iconSvg(l), button: { html: iconSvg(l), label: l.id.toUpperCase() } })),
   language.id,
   (id) => {
     saveNow();
@@ -504,14 +514,14 @@ createListbox(
   },
 );
 
-newProfileButton.addEventListener("click", () => {
+function openNewProfile(): void {
   profileDialog.querySelector("form")?.reset();
   // Suggest the letter layout that goes with the chosen language.
   const suggested = language.id === "fr" ? "azerty" : language.id === "de" ? "qwertz" : "qwerty";
   const radio = profileDialog.querySelector<HTMLInputElement>(`input[name="keymap"][value="${suggested}"]`);
   if (radio) radio.checked = true;
   profileDialog.showModal();
-});
+}
 profileDialog.addEventListener("close", () => {
   if (profileDialog.returnValue !== "create") return focusInput();
   const form = profileDialog.querySelector("form");

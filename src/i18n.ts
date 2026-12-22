@@ -5,7 +5,7 @@ import type { LanguageId } from "./languages";
 const en = {
   language: "language",
   profile: "profile",
-  newProfile: "+ new",
+  newProfile: "+ new profile",
   typingArea: "Typing area",
   typeLabel: "Type the words shown on screen",
   wpm: "wpm",
@@ -76,7 +76,7 @@ type Texts = Record<TextKey, string>;
 const nl: Texts = {
   language: "taal",
   profile: "profiel",
-  newProfile: "+ nieuw",
+  newProfile: "+ nieuw profiel",
   typingArea: "Typgebied",
   typeLabel: "Typ de woorden op het scherm",
   wpm: "wpm",
@@ -144,7 +144,7 @@ const nl: Texts = {
 const fr: Texts = {
   language: "langue",
   profile: "profil",
-  newProfile: "+ nouveau",
+  newProfile: "+ nouveau profil",
   typingArea: "Zone de frappe",
   typeLabel: "Tapez les mots affichés à l’écran",
   wpm: "mpm",
@@ -212,7 +212,7 @@ const fr: Texts = {
 const es: Texts = {
   language: "idioma",
   profile: "perfil",
-  newProfile: "+ nuevo",
+  newProfile: "+ nuevo perfil",
   typingArea: "Zona de escritura",
   typeLabel: "Escribe las palabras de la pantalla",
   wpm: "ppm",
@@ -280,7 +280,7 @@ const es: Texts = {
 const de: Texts = {
   language: "Sprache",
   profile: "Profil",
-  newProfile: "+ neu",
+  newProfile: "+ neues Profil",
   typingArea: "Tippbereich",
   typeLabel: "Tippe die Wörter auf dem Bildschirm",
   wpm: "WpM",

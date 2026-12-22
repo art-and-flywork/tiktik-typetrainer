@@ -11,9 +11,8 @@
       <header class="topbar">
         <h1 class="logo"><span class="logo-tik" id="logo-left">tik</span><span class="logo-tik" id="logo-right">tik</span></h1>
         <div class="pickers">
-        <div class="profile-picker">
-          <span id="language-label" data-i18n="language">language</span>
-          <div class="select select-language" id="language-select" data-open="false">
+          <span id="language-label" class="visually-hidden" data-i18n="language">language</span>
+          <div class="select" id="language-select" data-open="false">
             <button
               type="button"
               class="select-button"
@@ -21,12 +20,10 @@
               aria-expanded="false"
               aria-controls="language-list"
               aria-labelledby="language-label language-current"
-            ><span class="select-current" id="language-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
+            ><span class="select-current" id="language-current"></span></button>
             <ul class="select-list" id="language-list" role="listbox" aria-labelledby="language-label" tabindex="-1"></ul>
           </div>
-        </div>
-        <div class="profile-picker">
-          <span id="profile-label" data-i18n="profile">profile</span>
+          <span id="profile-label" class="visually-hidden" data-i18n="profile">profile</span>
           <div class="select" id="profile-select" data-open="false">
             <button
               type="button"
@@ -35,11 +32,9 @@
               aria-expanded="false"
               aria-controls="profile-list"
               aria-labelledby="profile-label profile-current"
-            ><span class="select-current" id="profile-current"></span><span class="select-chevron" aria-hidden="true"></span></button>
+            ><span class="select-current" id="profile-current"></span></button>
             <ul class="select-list" id="profile-list" role="listbox" aria-labelledby="profile-label" tabindex="-1"></ul>
           </div>
-          <button type="button" class="text-button" id="new-profile" data-i18n="newProfile">+ new</button>
-        </div>
         </div>
       </header>
 

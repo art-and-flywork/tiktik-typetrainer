@@ -7,6 +7,10 @@ export interface ListboxOption {
   id: string;
   label: string; // plain text, also the accessible name
   html?: string; // optional richer content (e.g. an icon) shown before the label
+  /** Shorter content for the button when this option is selected (defaults to html + label). */
+  button?: { html?: string; label: string };
+  /** An action at the end of the list (like "new profile"), not a value; never shown as selected. */
+  action?: boolean;
 }
 
 export interface Listbox {
@@ -37,7 +41,7 @@ export function createListbox(
   const items = options.map((o) => {
     const li = document.createElement("li");
     li.id = `${list.id}-${o.id}`;
-    li.className = "select-option";
+    li.className = o.action ? "select-option select-action" : "select-option";
     li.setAttribute("role", "option");
     li.setAttribute("aria-selected", String(o.id === selectedId));
     fill(li, o);
@@ -45,7 +49,8 @@ export function createListbox(
     return li;
   });
   const selectedIndex = Math.max(0, options.findIndex((o) => o.id === selectedId));
-  fill(current, options[selectedIndex]);
+  const selected = options[selectedIndex];
+  fill(current, selected.button ? { ...selected, ...selected.button } : selected);
   let active = selectedIndex;
 
   const setActive = (index: number): void => {
@@ -71,7 +76,7 @@ export function createListbox(
   const choose = (index: number): void => {
     const o = options[index];
     close();
-    if (o && index !== selectedIndex) onChoose(o.id);
+    if (o && (o.action || index !== selectedIndex)) onChoose(o.id);
   };
 
   button.addEventListener("click", () => (isOpen() ? close() : open()));
