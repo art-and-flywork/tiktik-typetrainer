@@ -3,6 +3,7 @@ import type { LanguageId } from "./languages";
 
 /** Interface texts. The chosen language sets both these and the practice words. */
 const en = {
+  close: "close",
   language: "language",
   profile: "profile",
   newProfile: "+ new profile",
@@ -74,6 +75,7 @@ export type TextKey = keyof typeof en;
 type Texts = Record<TextKey, string>;
 
 const nl: Texts = {
+  close: "sluiten",
   language: "taal",
   profile: "profiel",
   newProfile: "+ nieuw profiel",
@@ -142,6 +144,7 @@ const nl: Texts = {
 };
 
 const fr: Texts = {
+  close: "fermer",
   language: "langue",
   profile: "profil",
   newProfile: "+ nouveau profil",
@@ -210,6 +213,7 @@ const fr: Texts = {
 };
 
 const es: Texts = {
+  close: "cerrar",
   language: "idioma",
   profile: "perfil",
   newProfile: "+ nuevo perfil",
@@ -278,6 +282,7 @@ const es: Texts = {
 };
 
 const de: Texts = {
+  close: "schließen",
   language: "Sprache",
   profile: "Profil",
   newProfile: "+ neues Profil",

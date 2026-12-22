@@ -111,7 +111,10 @@
 
     <dialog class="dialog dialog-profile" id="profile-dialog" aria-labelledby="profile-dialog-title">
       <form method="dialog" class="dialog-form">
-        <h2 class="dialog-title" id="profile-dialog-title" data-i18n="newProfileTitle">new profile</h2>
+        <div class="dialog-header">
+          <h2 class="dialog-title" id="profile-dialog-title" data-i18n="newProfileTitle">new profile</h2>
+          <button value="cancel" formnovalidate class="dialog-close" aria-label="close" data-i18n-aria-label="close" data-i18n-title="close" title="close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
         <label class="field">
           <span data-i18n="name">name</span>
           <input class="input" name="name" required maxlength="40" autocomplete="off" placeholder="e.g. Sofle" data-i18n-placeholder="namePlaceholder" />
@@ -160,7 +163,10 @@
 
     <dialog class="dialog dialog-wide" id="summary-dialog" aria-labelledby="summary-title">
       <form method="dialog" class="dialog-form">
-        <h2 class="dialog-title" id="summary-title" data-i18n="summaryTitle">run summary</h2>
+        <div class="dialog-header">
+          <h2 class="dialog-title" id="summary-title" data-i18n="summaryTitle">run summary</h2>
+          <button value="cancel" formnovalidate class="dialog-close" aria-label="close" data-i18n-aria-label="close" data-i18n-title="close" title="close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
         <div class="summary-plot" id="summary-plot">
           <svg class="summary-chart" id="summary-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Words per minute over the whole run" data-i18n-aria-label="chartLabel"></svg>
           <span class="summary-label summary-label-high" id="summary-label-high" aria-hidden="true"></span>
