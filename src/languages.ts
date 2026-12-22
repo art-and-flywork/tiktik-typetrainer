@@ -116,8 +116,8 @@ const plain = (list: string): string[] =>
 const ICONS: Record<LanguageId, string> = {
   // A cup of tea with a string and tag
   en: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M10 9V5"/><rect x="8.5" y="2.5" width="3" height="3" rx="0.5"/><path d="M3 22h14"/>',
-  // A wedge of cheese with holes
-  nl: '<path d="M2 17l12-9 8 3v6z"/><path d="M2 17v3h20v-3"/><circle cx="9" cy="18.5" r="0.75"/><circle cx="15" cy="14" r="1.25"/><circle cx="18" cy="18.5" r="0.75"/>',
+  // A wedge of cheese: front face with holes and a bite, curved top face (mirrored so it points left)
+  nl: '<path d="M3 12H21V20H14.2A1.7 1.7 0 0 0 10.8 20H3Z"/><path d="M21 12L12.5 4.5Q4.5 6 3 12"/><path d="M19 12v2"/><path d="M4.8 12v2.6"/><path d="M7 17.6V20"/><circle cx="17.9" cy="17.6" r="1"/><circle cx="15" cy="14.6" r="0.7"/><circle cx="8.3" cy="15.3" r="1"/>',
   // A glass of red wine
   fr: '<path d="M8 2h8l-.6 6a3.4 3.4 0 0 1-6.8 0z"/><path d="M8.5 6h7"/><path d="M12 11.5V21"/><path d="M8 21h8"/>',
   // An open Spanish fan
