@@ -105,6 +105,7 @@
 
 .dialog-wide {
   width: min(44rem, 92vw);
+  padding: var(--space-6);
 }
 
 .dialog::backdrop {
@@ -129,8 +130,10 @@
 }
 
 .dialog-title {
-  font-size: var(--text-strong);
+  font-size: var(--text-title);
   font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
   color: var(--color-accent);
 }
 
@@ -545,4 +548,108 @@
   margin-top: var(--space-1);
   border-top: var(--border-width) solid var(--color-divider);
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+/*
+ * New-profile dialog: board shapes as cards with a small drawing, letter layouts as a
+ * switch. Quiet and a bit technical, like the rest of the app.
+ */
+.dialog-profile {
+  width: min(38rem, 94vw);
+  padding: var(--space-6);
+}
+
+.dialog-profile .dialog-form {
+  gap: var(--space-6);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.board-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.board-card:hover {
+  border-color: var(--color-border-control);
+}
+
+.board-card:has(:checked) {
+  border-color: var(--color-accent);
+}
+
+.board-card:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The radio itself is hidden; the whole card is the control */
+.card-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.board-preview svg {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+}
+
+.preview-key {
+  fill: none;
+  stroke: var(--color-text-subtle);
+  stroke-width: 0.06;
+  transition: stroke var(--duration-fast) ease, fill var(--duration-fast) ease;
+}
+
+.board-card:has(:checked) .preview-key {
+  stroke: var(--color-text-muted);
+}
+
+.board-card:has(:checked) .preview-key.is-home {
+  fill: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  stroke: var(--color-accent);
+}
+
+.board-text {
+  display: grid;
+  gap: 2px;
+  line-height: var(--leading-tight);
+}
+
+.board-text strong {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.board-text small {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+}
+
+.keymap-options {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 30rem) {
+  .board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

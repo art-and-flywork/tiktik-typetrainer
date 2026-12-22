@@ -45,6 +45,7 @@
   --font-size-sm: 0.875rem; /* 14px */
   --font-size-md: 1rem; /* 16px */
   --font-size-lg: 1.25rem; /* 20px */
+  --font-size-xl: 1.5rem; /* 24px */
 
   /* ---------- 2. Semantic ---------- */
 
@@ -87,6 +88,7 @@
   --text-body: var(--font-size-sm);
   --text-strong: var(--font-size-md);
   --text-logo: var(--font-size-lg);
+  --text-title: var(--font-size-xl); /* dialog titles */
   --text-display: clamp(1.75rem, 3.2vw, 2.5rem);
   --leading-tight: 1.2;
   --leading-normal: 1.5;

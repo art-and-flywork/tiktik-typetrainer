@@ -109,7 +109,7 @@
       <svg class="hands-drawing" id="hands-drawing" focusable="false"></svg>
     </div>
 
-    <dialog class="dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <dialog class="dialog dialog-profile" id="profile-dialog" aria-labelledby="profile-dialog-title">
       <form method="dialog" class="dialog-form">
         <h2 class="dialog-title" id="profile-dialog-title" data-i18n="newProfileTitle">new profile</h2>
         <label class="field">
@@ -118,19 +118,37 @@
         </label>
         <fieldset class="field">
           <legend data-i18n="keyboard">keyboard</legend>
-          <label class="radio"><input type="radio" name="layout" value="standard" checked /> <span data-i18n="layoutStandard">standard (row staggered)</span></label>
-          <label class="radio"><input type="radio" name="layout" value="split" /> <span data-i18n="layoutSplit">split (row staggered)</span></label>
-          <label class="radio"><input type="radio" name="layout" value="sofle" /> <span data-i18n="layoutSofle">sofle (split, column staggered)</span></label>
-          <label class="radio"><input type="radio" name="layout" value="corne" /> <span data-i18n="layoutCorne">corne (compact split, column staggered)</span></label>
+          <div class="board-grid">
+            <label class="board-card">
+              <input class="card-input" type="radio" name="layout" value="standard" checked />
+              <span class="board-preview" data-board="standard" aria-hidden="true"></span>
+              <span class="board-text" data-i18n="layoutStandard"></span>
+            </label>
+            <label class="board-card">
+              <input class="card-input" type="radio" name="layout" value="split" />
+              <span class="board-preview" data-board="split" aria-hidden="true"></span>
+              <span class="board-text" data-i18n="layoutSplit"></span>
+            </label>
+            <label class="board-card">
+              <input class="card-input" type="radio" name="layout" value="sofle" />
+              <span class="board-preview" data-board="sofle" aria-hidden="true"></span>
+              <span class="board-text" data-i18n="layoutSofle"></span>
+            </label>
+            <label class="board-card">
+              <input class="card-input" type="radio" name="layout" value="corne" />
+              <span class="board-preview" data-board="corne" aria-hidden="true"></span>
+              <span class="board-text" data-i18n="layoutCorne"></span>
+            </label>
+          </div>
         </fieldset>
         <fieldset class="field">
           <legend data-i18n="keymap">letter layout</legend>
-          <div class="radio-row">
-            <label class="radio"><input type="radio" name="keymap" value="qwerty" checked /> QWERTY</label>
-            <label class="radio"><input type="radio" name="keymap" value="azerty" /> AZERTY</label>
-            <label class="radio"><input type="radio" name="keymap" value="qwertz" /> QWERTZ</label>
-            <label class="radio"><input type="radio" name="keymap" value="colemak" /> Colemak</label>
-            <label class="radio"><input type="radio" name="keymap" value="dvorak" /> Dvorak</label>
+          <div class="segmented-options keymap-options">
+            <label><input type="radio" name="keymap" value="qwerty" checked /><span>QWERTY</span></label>
+            <label><input type="radio" name="keymap" value="azerty" /><span>AZERTY</span></label>
+            <label><input type="radio" name="keymap" value="qwertz" /><span>QWERTZ</span></label>
+            <label><input type="radio" name="keymap" value="colemak" /><span>Colemak</span></label>
+            <label><input type="radio" name="keymap" value="dvorak" /><span>Dvorak</span></label>
           </div>
         </fieldset>
         <div class="dialog-actions">

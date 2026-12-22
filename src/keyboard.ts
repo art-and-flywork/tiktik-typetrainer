@@ -220,3 +220,18 @@ function drawHands(root: SVGSVGElement, out: Map<Finger, SVGElement>): void {
   });
   root.append(defs, tips, image);
 }
+
+/** A small outline drawing of a board shape, for picking one in the new-profile dialog. */
+export function boardPreviewSvg(layout: LayoutId): string {
+  const keys = (BOARDS[layout] ?? standardBoard)(KEYMAPS.qwerty.rows);
+  const width = Math.max(...keys.map((k) => k.x + (k.w ?? 1)));
+  const height = Math.max(...keys.map((k) => k.y + 1));
+  const pad = 0.12;
+  const rects = keys
+    .map((k) => {
+      const home = k.char !== null && "fj".includes(k.char) ? " is-home" : "";
+      return `<rect class="preview-key${home}" x="${k.x + pad}" y="${k.y + pad}" width="${(k.w ?? 1) - pad * 2}" height="${1 - pad * 2}" rx="0.18"/>`;
+    })
+    .join("");
+  return `<svg viewBox="-0.1 -0.1 ${width + 0.2} ${height + 0.2}" focusable="false">${rects}</svg>`;
+}

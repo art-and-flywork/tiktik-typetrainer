@@ -9,7 +9,7 @@ import {
   setWordList,
 } from "./adaptive";
 import { setUiLanguage, t, translatePage } from "./i18n";
-import { renderGuide } from "./keyboard";
+import { boardPreviewSvg, renderGuide } from "./keyboard";
 import { LANGUAGES, iconSvg, languageById } from "./languages";
 import { createListbox } from "./listbox";
 import { pressLogo } from "./logo";
@@ -87,6 +87,18 @@ const language = languageById(store.language);
 setUiLanguage(language.id);
 setWordList(language.words);
 translatePage();
+// New-profile dialog: a little drawing of each board, and its name set apart from the description.
+for (const el of document.querySelectorAll<HTMLElement>(".board-preview")) {
+  el.innerHTML = boardPreviewSvg(el.dataset.board as LayoutId);
+}
+for (const el of document.querySelectorAll<HTMLElement>(".board-text")) {
+  const [name, rest] = (el.textContent ?? "").split(/\s*\(/);
+  const strong = document.createElement("strong");
+  strong.textContent = name;
+  const small = document.createElement("small");
+  small.textContent = rest ? rest.replace(/\)$/, "") : "";
+  el.replaceChildren(strong, small);
+}
 const guide = renderGuide(
   requireEl<HTMLElement>("keyboard"),
   requireEl<SVGSVGElement>("hands-drawing"),
