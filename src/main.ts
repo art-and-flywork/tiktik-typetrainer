@@ -12,6 +12,7 @@ import { setUiLanguage, t, translatePage } from "./i18n";
 import { boardPreviewSvg, renderGuide } from "./keyboard";
 import { LANGUAGES, iconSvg, languageById } from "./languages";
 import { createListbox } from "./listbox";
+import { share, toast } from "./share";
 import { pressLogo } from "./logo";
 import { KEYMAPS, type KeymapId, setKeymap } from "./fingers";
 import { activeProfile, createProfile, LAYOUTS, type LayoutId, loadStore, saveStore } from "./profiles";
@@ -70,6 +71,7 @@ const profileDialog = requireEl<HTMLDialogElement>("profile-dialog");
 const summaryDialog = requireEl<HTMLDialogElement>("summary-dialog");
 const summaryChart = requireEl<SVGSVGElement>("summary-chart");
 const summaryStats = requireEl<HTMLElement>("summary-stats");
+let lastResult: { wpm: number; accuracy: number } | null = null;
 initSummaryHover(requireEl<HTMLDivElement>("summary-plot"));
 const guideEl = requireEl<HTMLElement>("guide");
 const handsEl = requireEl<HTMLElement>("hands");
@@ -431,7 +433,7 @@ function openSummary(): void {
     durationMs: (lastKeyAt ?? 0) - (firstKeyAt ?? 0),
   };
   renderSummaryChart(summaryChart, run);
-  renderSummaryStats(summaryStats, run);
+  lastResult = renderSummaryStats(summaryStats, run);
   saveNow();
   summaryDialog.showModal();
 }
@@ -469,8 +471,9 @@ function updateHint(): void {
     ? focused
       ? t("hintReady")
       : t("hintStart")
-    : t("hintContinue");
-  hint.classList.toggle("is-hidden", started && focused);
+    : focused
+      ? t("hintTyping")
+      : t("hintContinue");
 }
 updateHint();
 input.addEventListener("focus", updateHint);
@@ -630,3 +633,18 @@ updatePosition();
 renderedOffset = targetOffset; // no glide on first paint
 requestAnimationFrame((time) => tick(time, time));
 focusInput();
+
+// Sharing: the page from the top bar, your result from the summary. No storage or service needed.
+const SITE_URL = "https://tiktik.artandflywork.com";
+async function shareAndConfirm(text: string): Promise<void> {
+  const result = await share(text, SITE_URL);
+  if (result === "copied") toast(t("copied"));
+  else if (result === "failed" && !navigator.share) toast(t("shareFailed"));
+}
+requireEl<HTMLButtonElement>("share-page").addEventListener("click", () => {
+  void shareAndConfirm(t("sharePage")).then(focusInput);
+});
+requireEl<HTMLButtonElement>("share-results").addEventListener("click", () => {
+  if (!lastResult) return;
+  void shareAndConfirm(t("shareRun", { wpm: Math.round(lastResult.wpm), acc: Math.round(lastResult.accuracy) }));
+});

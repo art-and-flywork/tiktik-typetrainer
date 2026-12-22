@@ -167,7 +167,7 @@ export function initSummaryHover(plot: HTMLElement): void {
   });
 }
 
-export function renderSummaryStats(dl: HTMLElement, run: RunData): void {
+export function renderSummaryStats(dl: HTMLElement, run: RunData): { wpm: number; accuracy: number } {
   const minutes = run.durationMs / 60_000;
   const avg = minutes > 0 ? run.correct / 5 / minutes : 0;
   const peak = Math.max(0, ...wpmCurve(run.samples).map((p) => p.wpm));
@@ -208,4 +208,5 @@ export function renderSummaryStats(dl: HTMLElement, run: RunData): void {
     dd.textContent = value;
     dl.append(dt, dd);
   }
+  return { wpm: avg, accuracy };
 }

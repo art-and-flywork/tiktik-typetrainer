@@ -698,3 +698,45 @@
   stroke-width: 1.75;
   stroke-linecap: round;
 }
+
+/* Square icon-only button in the top bar (share) */
+.icon-button {
+  justify-content: center;
+  padding-inline: var(--space-2);
+}
+
+.share-results {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dialog-actions-spacer {
+  flex: 1;
+}
+
+/* Small confirmation at the bottom of the screen, e.g. "copied" */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  z-index: 10;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-small);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  opacity: 0;
+  transform: translate(-50%, var(--space-2));
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

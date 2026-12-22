@@ -11,6 +11,7 @@
       <header class="topbar">
         <h1 class="logo"><span class="logo-tik" id="logo-left">tik</span><span class="logo-tik" id="logo-right">tik</span></h1>
         <div class="pickers">
+          <button type="button" class="select-button icon-button" id="share-page" aria-label="share" title="share" data-i18n-aria-label="share" data-i18n-title="share"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
           <span id="language-label" class="visually-hidden" data-i18n="language">language</span>
           <div class="select" id="language-select" data-open="false">
             <button
@@ -178,6 +179,8 @@
         </div>
         <dl class="facts summary-stats" id="summary-stats"></dl>
         <div class="dialog-actions">
+          <button type="button" class="text-button share-results" id="share-results"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span data-i18n="shareResults">share result</span></button>
+          <span class="dialog-actions-spacer"></span>
           <button value="continue" class="text-button" data-i18n="continue">continue</button>
           <button value="new" class="button" data-i18n="newRun">new run</button>
         </div>

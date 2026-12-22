@@ -3,6 +3,13 @@ import type { LanguageId } from "./languages";
 
 /** Interface texts. The chosen language sets both these and the practice words. */
 const en = {
+  hintTyping: "press esc to pause or end this run",
+  share: "share",
+  shareResults: "share result",
+  copied: "copied, paste it anywhere",
+  shareFailed: "sharing didn't work",
+  sharePage: "Practice typing with tiktik",
+  shareRun: "I typed {wpm} wpm at {acc}% accuracy on tiktik",
   close: "close",
   language: "language",
   profile: "profile",
@@ -75,6 +82,13 @@ export type TextKey = keyof typeof en;
 type Texts = Record<TextKey, string>;
 
 const nl: Texts = {
+  hintTyping: "druk op escape om deze run te pauzeren of af te breken",
+  share: "delen",
+  shareResults: "deel resultaat",
+  copied: "gekopieerd, plak het waar je wilt",
+  shareFailed: "delen lukte niet",
+  sharePage: "Oefen typen met tiktik",
+  shareRun: "Ik typte {wpm} wpm met {acc}% nauwkeurigheid op tiktik",
   close: "sluiten",
   language: "taal",
   profile: "profiel",
@@ -144,6 +158,13 @@ const nl: Texts = {
 };
 
 const fr: Texts = {
+  hintTyping: "appuyez sur échap pour mettre en pause ou terminer",
+  share: "partager",
+  shareResults: "partager le résultat",
+  copied: "copié, collez-le où vous voulez",
+  shareFailed: "le partage n'a pas marché",
+  sharePage: "Entraînez-vous à taper avec tiktik",
+  shareRun: "J'ai tapé {wpm} mpm avec {acc}% de précision sur tiktik",
   close: "fermer",
   language: "langue",
   profile: "profil",
@@ -213,6 +234,13 @@ const fr: Texts = {
 };
 
 const es: Texts = {
+  hintTyping: "pulsa esc para pausar o terminar",
+  share: "compartir",
+  shareResults: "compartir resultado",
+  copied: "copiado, pégalo donde quieras",
+  shareFailed: "no se pudo compartir",
+  sharePage: "Practica mecanografía con tiktik",
+  shareRun: "Escribí {wpm} ppm con {acc}% de precisión en tiktik",
   close: "cerrar",
   language: "idioma",
   profile: "perfil",
@@ -282,6 +310,13 @@ const es: Texts = {
 };
 
 const de: Texts = {
+  hintTyping: "Esc drücken, um zu pausieren oder abzubrechen",
+  share: "teilen",
+  shareResults: "Ergebnis teilen",
+  copied: "kopiert, füge es irgendwo ein",
+  shareFailed: "Teilen hat nicht geklappt",
+  sharePage: "Tippen üben mit tiktik",
+  shareRun: "Ich habe {wpm} WpM mit {acc}% Genauigkeit auf tiktik getippt",
   close: "schließen",
   language: "Sprache",
   profile: "Profil",
