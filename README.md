@@ -29,3 +29,7 @@ Esc opens a summary of the run.
 
 - Vite + TypeScript, no framework
 - Plain CSS with design tokens (`src/styles/tokens.css`)
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and share tiktik for any noncommercial purpose, as long as you keep the `Required Notice` line with the copyright. Commercial use is not allowed without permission.
