@@ -32,4 +32,6 @@ Esc opens a summary of the run.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and share tiktik for any noncommercial purpose, as long as you keep the `Required Notice` line with the copyright. Commercial use is not allowed without permission.
+Copyright (C) 2026 Art and Flywork
+
+tiktik is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
