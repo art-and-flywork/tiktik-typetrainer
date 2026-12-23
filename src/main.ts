@@ -467,10 +467,10 @@ input.addEventListener("keydown", onKeyDown);
 function updateHint(): void {
   const focused = document.activeElement === input;
   const started = firstKeyAt !== null;
+  // Before the first letter the text is the same whether or not the page has focus,
+  // so clicking around doesn't make it flip.
   hint.textContent = !started
-    ? focused
-      ? t("hintReady")
-      : t("hintStart")
+    ? t("hintStart")
     : focused
       ? t("hintTyping")
       : t("hintContinue");
