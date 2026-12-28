@@ -1,6 +1,6 @@
 # tiktik
 
-**A calm typing trainer that quietly gets you better.** Try it at **[tiktik.artandflywork.com](https://tiktik.artandflywork.com)**.
+**A calm typing trainer that quietly gets you better.** Try it at **[tiktik-typetrainer.app](https://tiktik-typetrainer.app)**.
 
 Your cursor stays put in the middle of the screen while one long line of words glides past. No lessons, no levels, no nagging. Just start typing.
 

@@ -635,7 +635,7 @@ requestAnimationFrame((time) => tick(time, time));
 focusInput();
 
 // Sharing: the page from the top bar, your result from the summary. No storage or service needed.
-const SITE_URL = "https://tiktik.artandflywork.com";
+const SITE_URL = "https://tiktik-typetrainer.app";
 async function shareAndConfirm(text: string): Promise<void> {
   const result = await share(text, SITE_URL);
   if (result === "copied") toast(t("copied"));
